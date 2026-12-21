@@ -2,39 +2,25 @@
 
 namespace entities;
 
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Table;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\GeneratedValue;
+use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @Entity
- * @Table(name="casaEditrice")
- */
+#[ORM\Entity]
+#[ORM\Table(name: 'casaEditrice')]
 class CasaEditrice
 {
 
-    /**
-     * @Id
-     * @GeneratedValue
-     * @Column(type="smallint")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'smallint')]
     public $id;
 
-    /**
-     * @Column(type="string",  unique=true)
-     */
+    #[ORM\Column(type: 'string', unique: true)]
     public $denominazione;
 
-    /**
-     * @Column(type="string", nullable=true)
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
     public $nazione;
 
-    /**
-     * @Column(type="string", nullable=true)
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
     public $url;
 
     /**

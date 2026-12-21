@@ -2,118 +2,71 @@
 
 namespace entities;
 
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Table;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\GeneratedValue;
-use Doctrine\ORM\Mapping\ManyToOne;
-use Doctrine\ORM\Mapping\JoinColumn;
-use Doctrine\ORM\Mapping\OrderBy;
-
-
-
+use Doctrine\ORM\Mapping as ORM;
 
 require_once __DIR__ . '/../entities/Utente.php';
 require_once __DIR__ . '/../entities/Autore.php';
 require_once __DIR__ . '/../entities/CasaEditrice.php';
 
-/**
- * @Entity
- * @Table(name="volume")
- */
+#[ORM\Entity]
+#[ORM\Table(name: 'volume')]
 class Volume
 {
 
-    /**
-     * @Id
-     * @GeneratedValue
-     * @Column(type="smallint")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'smallint')]
     public $id;
 
-    /**
-     * @Column(type="string",  unique=true)
-     */
+    #[ORM\Column(type: 'string', unique: true)]
     public $titolo;
 
-    /**
-     * @Column(type="string",  nullable=true)
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
     public $sottotitolo;
 
-    /**
-     * @Column(type="text", nullable=true)
-     */
+    #[ORM\Column(type: 'text', nullable: true)]
     public $descrizione;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     public $genere;
 
-    /**
-     * @Column(type="string", nullable=true)
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
     public $immagine;
 
-    /**
-     * @Column(type="float", nullable=true, options={"default":"0"})
-     */
+    #[ORM\Column(type: 'float', nullable: true, options: ['default' => '0'])]
     public $prezzo;
 
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
+    #[ORM\Column(type: 'boolean', options: ['default' => '0'])]
     public $letto = false;
 
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
+    #[ORM\Column(type: 'boolean', options: ['default' => '0'])]
     public $formatoEbook = false;
 
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
+    #[ORM\Column(type: 'boolean', options: ['default' => '0'])]
     public $formatoCartaceo = false;
 
-    /**
-     * @Column(type="smallint", nullable=true)
-     */
+    #[ORM\Column(type: 'smallint', nullable: true)]
     public $anno;
 
-    /**
-     * @Column(type="smallint", nullable=true, options={"default":"0"})
-     */
+    #[ORM\Column(type: 'smallint', nullable: true, options: ['default' => '0'])]
     public $pagine;
 
-    /**
-     * @Column(type="string", nullable=true)
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
     public $lingua;
 
-    /**
-     * @ManyToOne(targetEntity="Utente")
-     * @JoinColumn(name="id_utente", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: 'Utente')]
+    #[ORM\JoinColumn(name: 'id_utente', referencedColumnName: 'id')]
     public $utente;
 
-    /**
-     * @ManyToOne(targetEntity="Autore")
-     * @JoinColumn(name="id_autore", referencedColumnName="id")     * 
-     * @OrderBy({"cognome" = "ASC"})
-     */
+    #[ORM\ManyToOne(targetEntity: 'Autore')]
+    #[ORM\JoinColumn(name: 'id_autore', referencedColumnName: 'id')]
     public $autore;
 
-    /**
-     * @ManyToOne(targetEntity="CasaEditrice")
-     * @JoinColumn(name="id_casa_editrice", referencedColumnName="id")
-     */
+    #[ORM\ManyToOne(targetEntity: 'CasaEditrice')]
+    #[ORM\JoinColumn(name: 'id_casa_editrice', referencedColumnName: 'id')]
     public $casaEditrice;
 
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
+    #[ORM\Column(type: 'boolean', options: ['default' => '0'])]
     public $isWish = false;
 
     /**
@@ -183,7 +136,6 @@ class Volume
 
         return $this;
     }
-
 
     /**
      * Get the value of genere
