@@ -19,7 +19,8 @@ $connection_parameters = [
     'user' => $db_user,
     'password' => $db_password,
     'host' => $db_host,
-    'port' => $db_port ?? 3306,
+    // Fall back to the MySQL default port when the configured one is missing or not numeric
+    'port' => ctype_digit((string) ($db_port ?? '')) ? (int) $db_port : 3306,
     'driver' => 'pdo_mysql',
     'charset' => 'utf8mb4',
 ];
