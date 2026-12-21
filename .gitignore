@@ -29,3 +29,6 @@ inc/inc.conf.php
 
 # Debug
 info.php
+
+# Twig cache
+/data/cache/

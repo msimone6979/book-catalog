@@ -2,63 +2,39 @@
 
 namespace entities;
 
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Table;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\GeneratedValue;
+use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @Entity
- * @Table(name="utente")
- */
+#[ORM\Entity]
+#[ORM\Table(name: 'utente')]
 class Utente
 {
-    /**
-     * @Id
-     * @GeneratedValue
-     * @Column(type="smallint")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'smallint')]
     private $id;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     private $nome;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     private $cognome;
 
-    /**
-     * @Column(type="string", unique=true)
-     */
+    #[ORM\Column(type: 'string', unique: true)]
     private $username;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     private $password;
 
-    /**
-     * @Column(type="smallint", options={"default":"0"})
-     */
+    #[ORM\Column(type: 'smallint', options: ['default' => '0'])]
     private $livello;
 
-    /**
-     * @Column(type="datetime", nullable=true)
-     */
+    #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataPrimoAccesso;
 
-    /**
-     * @Column(type="datetime", nullable=true)
-     */
+    #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataUltimoAccesso;
 
-    /**
-     * @Column(type="datetime", nullable=true)
-     */
+    #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataUltimoAggiornamento;
 
     /**

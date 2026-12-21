@@ -2,58 +2,33 @@
 
 namespace entities;
 
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Table;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\GeneratedValue;
-use Doctrine\ORM\Mapping\ManyToOne;
-use Doctrine\ORM\Mapping\UniqueConstraint;
-
+use Doctrine\ORM\Mapping as ORM;
 
 require_once __DIR__ . '/../entities/Volume.php';
 
-use entities\Volume;
-
-/**
- * @Entity
- * @Table(name="autore",uniqueConstraints={
- *        @UniqueConstraint(name="name_unique", 
- *            columns={"nome", "cognome"})
- *    })
- */
+#[ORM\Entity]
+#[ORM\Table(name: 'autore')]
+#[ORM\UniqueConstraint(name: 'name_unique', columns: ['nome', 'cognome'])]
 class Autore
 {
-    /**
-     * @Id
-     * @GeneratedValue
-     * @Column(type="smallint")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'smallint')]
     public $id;
 
-    /**
-     * @ManyToOne(targetEntity="entities\Volume", inversedBy="volume")
-     */
+    #[ORM\ManyToOne(targetEntity: 'entities\Volume')]
     public $volume;
 
-    /**
-     * @Column(name="nome", type="string")
-     */
+    #[ORM\Column(name: 'nome', type: 'string')]
     public $nome;
 
-    /**
-     * @Column(name="cognome", type="string")
-     */
+    #[ORM\Column(name: 'cognome', type: 'string')]
     public $cognome;
 
-    /**
-     * @Column(type="text", nullable=true)
-     */
+    #[ORM\Column(type: 'text', nullable: true)]
     public $note;
 
-    /**
-     * @Column(type="string", nullable=true)
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
     public $nazionalita;
 
     /**

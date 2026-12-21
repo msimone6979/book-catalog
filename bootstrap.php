@@ -2,14 +2,16 @@
 require_once __DIR__ . "/vendor/autoload.php";
 require_once __DIR__ . "/inc/inc.conf.php";
 
-// Setup Doctrine
-$configuration = Doctrine\ORM\Tools\Setup::createAnnotationMetadataConfiguration(
-    $paths = [__DIR__ . '/entities'],
-    $isDevMode = true
-);
+use Doctrine\DBAL\DriverManager;
+use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\ORMSetup;
 
-// Configura la directory per i proxy
-$configuration->setProxyDir(__DIR__ . '/data/DoctrineORMModule/Proxy');
+// Setup Doctrine (mapping with PHP 8 attributes)
+$configuration = ORMSetup::createAttributeMetadataConfiguration(
+    paths: [__DIR__ . '/entities'],
+    isDevMode: true,
+    proxyDir: __DIR__ . '/data/DoctrineORMModule/Proxy'
+);
 
 // Setup connection parameters
 $connection_parameters = [
@@ -17,10 +19,12 @@ $connection_parameters = [
     'user' => $db_user,
     'password' => $db_password,
     'host' => $db_host,
-    'driver' => 'pdo_mysql'
+    'port' => $db_port ?? 3306,
+    'driver' => 'pdo_mysql',
+    'charset' => 'utf8mb4',
 ];
 
 // Get the entity manager
-$entity_manager = Doctrine\ORM\EntityManager::create($connection_parameters, $configuration);
-$conn = $entity_manager->getConnection();
-$conn->getDatabasePlatform()->registerDoctrineTypeMapping('enum', 'string');
+$connection = DriverManager::getConnection($connection_parameters, $configuration);
+$connection->getDatabasePlatform()->registerDoctrineTypeMapping('enum', 'string');
+$entity_manager = new EntityManager($connection, $configuration);

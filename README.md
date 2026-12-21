@@ -2,12 +2,28 @@
 
 ## Application for managing the information of a catalog of books
 
-Doctrine command line:
+## Console
 
-## Update schema
+Doctrine ORM and Doctrine Migrations commands are available from a single console:
 
 ```
-php vendor/bin/doctrine orm:schema-tool:update --force
+php bin/console list
+```
+
+## Database schema
+
+The schema is managed with Doctrine Migrations (`migrations/`).
+
+Create or update the database:
+
+```
+php bin/console migrations:migrate
+```
+
+After changing the entities, generate a new migration and review it before committing:
+
+```
+php bin/console migrations:diff
 ```
 
 ## Unit Tests:
@@ -41,3 +57,11 @@ Authentication is handled by `App\Middleware\AuthenticationMiddleware`, which
 tries a list of `App\Auth\Authenticator` implementations in order. The web pages
 use `SessionAuthenticator` (PHP session created at login); a token based
 authenticator can be added for the mobile app.
+
+## Templates
+
+Pages are being moved to Twig templates (`templates/`). The shared layout is
+`templates/layout/base.html.twig` (sidebar, top bar, footer, assets); a page
+extends it and fills the `title` and `content` blocks. Legacy PHP pages render
+a template with `App\View\ViewFactory::render()`; the same Twig instance can be
+used by Slim routes through `slim/twig-view`.

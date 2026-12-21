@@ -1,0 +1,34 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Project console: Doctrine ORM and Doctrine Migrations commands.
+ *
+ * Usage: php bin/console list
+ */
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/../bootstrap.php';
+
+use Doctrine\Migrations\Configuration\EntityManager\ExistingEntityManager;
+use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
+use Doctrine\Migrations\DependencyFactory;
+use Doctrine\Migrations\Tools\Console\ConsoleRunner as MigrationsConsoleRunner;
+use Doctrine\ORM\Tools\Console\ConsoleRunner as OrmConsoleRunner;
+use Doctrine\ORM\Tools\Console\EntityManagerProvider\SingleManagerProvider;
+use Symfony\Component\Console\Application;
+
+$dependencyFactory = DependencyFactory::fromEntityManager(
+    new ConfigurationArray(require __DIR__ . '/../migrations.php'),
+    new ExistingEntityManager($entity_manager)
+);
+
+$cli = new Application('book-catalog console');
+$cli->setCatchExceptions(true);
+
+OrmConsoleRunner::addCommands($cli, new SingleManagerProvider($entity_manager));
+MigrationsConsoleRunner::addCommands($cli, $dependencyFactory);
+
+$cli->run();
