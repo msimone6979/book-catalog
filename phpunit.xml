@@ -14,6 +14,7 @@
             <file>tests/AnagraficaTest.php</file>
             <file>tests/RobustezzaPasswordTest.php</file>
             <file>tests/UrlTest.php</file>
+            <file>tests/VersioneTest.php</file>
         </testsuite>
         <!-- Repository tests: need inc/inc.conf.php and a migrated database with fake data -->
         <testsuite name="database">
