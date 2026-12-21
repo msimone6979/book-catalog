@@ -2,7 +2,9 @@
 
 namespace App\View;
 
+use App\Web\Url;
 use Slim\Views\Twig;
+use Twig\TwigFunction;
 
 /**
  * Creates the Twig view shared by the legacy PHP pages and the Slim routes.
@@ -23,6 +25,8 @@ final class ViewFactory
                 'debug' => $debug,
                 'strict_variables' => $debug,
             ]);
+            // url('film/') gives the address of a page from the application root
+            self::$view->getEnvironment()->addFunction(new TwigFunction('url', [Url::class, 'to']));
         }
 
         return self::$view;
@@ -35,7 +39,7 @@ final class ViewFactory
     {
         $data += [
             'current_user' => $_SESSION['user'] ?? null,
-            'current_page' => basename($_SERVER['SCRIPT_NAME'] ?? ''),
+            'current_page' => Url::sezioneCorrente(),
         ];
 
         return self::create()->fetch($template, $data);

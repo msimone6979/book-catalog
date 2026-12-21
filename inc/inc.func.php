@@ -6,7 +6,9 @@
 function isUserAuthenticated()
 {
     if (!isUserLoggedIn()) {
-        header("Location:  login.php?e=2");
+        // Absolute URL, so that it also works from the pages in the module folders
+        $login = class_exists(\App\Web\Url::class) ? \App\Web\Url::to('login.php') : 'login.php';
+        header('Location: ' . $login . '?e=2');
         exit(0);
     }
 }
