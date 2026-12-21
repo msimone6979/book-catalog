@@ -193,7 +193,7 @@ isUserAuthenticated();
 
    <script type="text/javascript">
       $("#newVolume").click(function() {
-         window.location.href = "volumi_item.php?action=new&isWish=true";
+         window.location.href = "libri/scheda.php?action=new&isWish=1";
       });
 
       $("#titolo").keyup(function() {
@@ -264,8 +264,8 @@ isUserAuthenticated();
             "<td>" + data.pagine + "</td>" +
             "<td>" + data.lingua + "</td>" +
             "<td>" +
-            "<a href='./volumi_item.php?action=view&id=" + data.id + "' type='button' class='btn btn-success btn-sm mr-10'><i class='fa fa-search' aria-hidden='true'></i> </a>&nbsp;" +
-            "<a href='./volumi_item.php?action=edit&isWish=true&id=" + data.id + "' type='button' class='btn btn-warning btn-sm mr-10'><i class='fa fa-edit' aria-hidden='true'></i> </a>&nbsp;" +
+            "<a href='./libri/scheda.php?id=" + data.id + "' type='button' class='btn btn-success btn-sm mr-10'><i class='fa fa-search' aria-hidden='true'></i> </a>&nbsp;" +
+            "<a href='./libri/scheda.php?action=edit&id=" + data.id + "' type='button' class='btn btn-warning btn-sm mr-10'><i class='fa fa-edit' aria-hidden='true'></i> </a>&nbsp;" +
             "<a onclick='javascript:buy(" + data.id + ");' type='button' class='btn btn-default btn-sm mr-10'><i class='fa fa-shopping-cart' aria-hidden='true'></i> </a>&nbsp;" +
             "<a onclick='javascript:elimina(" + data.id + ");' type='button' class='btn btn-danger btn-sm mr-10'><i class='fa fa-trash' aria-hidden='true'></i> </a>" +
             "</td>" +
@@ -353,7 +353,7 @@ isUserAuthenticated();
 
 
       function viewPage(id) {
-         window.location = "./volumi_item.php?action=view&id=" + id;
+         window.location = "./libri/scheda.php?id=" + id;
       }
 
       $(function() {

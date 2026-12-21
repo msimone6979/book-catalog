@@ -8,7 +8,7 @@ use entities\Volume;
 
 class VolumeRepository
 {
-    private const ORDER_FIELDS = ['titolo', 'genere', 'prezzo', 'anno', 'pagine', 'lingua'];
+    public const ORDER_FIELDS = ['titolo', 'genere', 'prezzo', 'anno', 'pagine', 'lingua'];
 
     private $em;
 
@@ -19,49 +19,53 @@ class VolumeRepository
     }
 
     /**
+     * @param array $filtri titolo, genere, anno, autore ("Nome Cognome" or part
+     *                      of it), nome, cognome, nazionalita (of an author), isWish
      * @return Volume[]
      */
-    function getList($sort = null, $orderField = null, $titolo = null, $genere = null, $anno = null, $nome = null, $cognome = null, $nazionalita = null, $isWish = false): array
+    function getList($sort = null, $orderField = null, array $filtri = []): array
     {
         $queryBuilder = $this->em->createQueryBuilder();
         $queryBuilder->select('v')->from(Volume::class, 'v');
 
-        if ($titolo) {
-            $queryBuilder->andWhere('v.titolo LIKE :titolo')->setParameter('titolo', '%' . $titolo . '%');
+        if (!empty($filtri['titolo'])) {
+            $queryBuilder->andWhere('v.titolo LIKE :titolo')->setParameter('titolo', '%' . $filtri['titolo'] . '%');
         }
-        if ($genere) {
-            $queryBuilder->andWhere('v.genere LIKE :genere')->setParameter('genere', '%' . $genere . '%');
+        if (!empty($filtri['genere'])) {
+            $queryBuilder->andWhere('v.genere LIKE :genere')->setParameter('genere', '%' . $filtri['genere'] . '%');
         }
-        if ($anno) {
-            $queryBuilder->andWhere('v.anno = :anno')->setParameter('anno', (int) $anno);
+        if (!empty($filtri['anno'])) {
+            $queryBuilder->andWhere('v.anno = :anno')->setParameter('anno', (int) $filtri['anno']);
         }
 
         // Filters on the authors: the book must have at least one matching author
-        if ($nome || $cognome || $nazionalita) {
-            $authors = $this->em->createQueryBuilder()
-                ->select('1')
-                ->from(\entities\ArticoloPersona::class, 'c')
-                ->join('c.persona', 'p')
-                ->where('c.articolo = v')
-                ->andWhere('c.ruolo = :ruoloAutore');
-            if ($nome) {
-                $authors->andWhere('p.nome LIKE :nome');
-                $queryBuilder->setParameter('nome', '%' . $nome . '%');
+        $condizioni = [
+            'autore' => "CONCAT(p.nome, ' ', p.cognome) LIKE :autore",
+            'nome' => 'p.nome LIKE :nome',
+            'cognome' => 'p.cognome LIKE :cognome',
+            'nazionalita' => 'p.nazionalita LIKE :nazionalita',
+        ];
+        $autori = $this->em->createQueryBuilder()
+            ->select('1')
+            ->from(\entities\ArticoloPersona::class, 'c')
+            ->join('c.persona', 'p')
+            ->where('c.articolo = v')
+            ->andWhere('c.ruolo = :ruoloAutore');
+        $filtraAutori = false;
+        foreach ($condizioni as $filtro => $condizione) {
+            if (!empty($filtri[$filtro])) {
+                $autori->andWhere($condizione);
+                $queryBuilder->setParameter($filtro, '%' . $filtri[$filtro] . '%');
+                $filtraAutori = true;
             }
-            if ($cognome) {
-                $authors->andWhere('p.cognome LIKE :cognome');
-                $queryBuilder->setParameter('cognome', '%' . $cognome . '%');
-            }
-            if ($nazionalita) {
-                $authors->andWhere('p.nazionalita LIKE :nazionalita');
-                $queryBuilder->setParameter('nazionalita', '%' . $nazionalita . '%');
-            }
-            $queryBuilder->andWhere($queryBuilder->expr()->exists($authors->getDQL()))
+        }
+        if ($filtraAutori) {
+            $queryBuilder->andWhere($queryBuilder->expr()->exists($autori->getDQL()))
                 ->setParameter('ruoloAutore', RuoloPersona::AUTORE->value);
         }
 
         $queryBuilder->andWhere('v.isWish = :isWish')
-            ->setParameter('isWish', filter_var($isWish, FILTER_VALIDATE_BOOLEAN));
+            ->setParameter('isWish', filter_var($filtri['isWish'] ?? false, FILTER_VALIDATE_BOOLEAN));
 
         $direction = strtoupper(trim((string) $sort)) === 'DESC' ? 'DESC' : 'ASC';
         $field = in_array($orderField, self::ORDER_FIELDS, true) ? $orderField : 'titolo';
@@ -106,11 +110,11 @@ class VolumeRepository
         }
     }
 
-    private static function uniqueError(UniqueConstraintViolationException $e): Exception
+    private static function uniqueError(UniqueConstraintViolationException $e): DomainException
     {
         if (str_contains($e->getMessage(), 'uniq_articolo_tipo_titolo')) {
-            return new Exception("Esiste già un volume con il titolo specificato");
+            return new DomainException("Esiste già un volume con il titolo specificato");
         }
-        return new Exception("La stessa persona è già associata al volume con questo ruolo");
+        return new DomainException("La stessa persona è già associata al volume con questo ruolo");
     }
 }

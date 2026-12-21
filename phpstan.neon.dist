@@ -24,6 +24,7 @@ parameters:
         - inc
         - bootstrap.php
         - film
+        - libri
         - musica
         - migrations.php
         - authenticate.php
@@ -38,9 +39,6 @@ parameters:
         - login.php
         - logout.php
         - upload-image.php
-        - volumi.php
-        - volumi_item.php
-        - volumi_show.php
         - wish.php
 
     excludePaths:

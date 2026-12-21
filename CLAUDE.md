@@ -31,10 +31,10 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `migrations/` | Migrazioni Doctrine (namespace `Migrations\`) |
 | `tests/` | Test PHPUnit |
 | `bin/console` | Console unica Doctrine ORM + Migrations |
-| `film/`, `musica/` | Pagine dei moduli: `index.php` (elenco) e `scheda.php` (scheda, nuovo, modifica), di poche righe |
-| `src/Modulo/` | Una classe per modulo (`FilmModulo`, `AlbumModulo`): filtri, colonne, campi della scheda, caricamento e salvataggio |
+| `libri/`, `film/`, `musica/` | Pagine dei moduli: `index.php` (elenco) e `scheda.php` (scheda, nuovo, modifica), di poche righe |
+| `src/Modulo/` | Una classe per modulo (`VolumeModulo`, `FilmModulo`, `AlbumModulo`): filtri, colonne, campi della scheda, caricamento e salvataggio |
 | `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `Url` (indirizzi dalla radice dell'app) |
-| `*.php` nella radice | Login, dashboard e pagine legacy (Libri, Autori, Case editrici, Lista dei desideri), da spostare nelle cartelle dei moduli |
+| `*.php` nella radice | Login, dashboard e pagine legacy (Autori, Case editrici, Lista dei desideri), da spostare nelle cartelle dei moduli |
 | `templates/articolo/` | Template generici di elenco, scheda e modifica, riusati da ogni modulo |
 | `templates/<modulo>/` | Solo `modifica.html.twig` con i campi specifici del modulo |
 | `inc/inc.conf.php` | Configurazione locale, non versionata (copiare `inc.conf-sample.php`) |
