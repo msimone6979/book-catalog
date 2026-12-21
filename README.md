@@ -71,6 +71,13 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+Playwright has no Chromium for macOS 12. There, skip `playwright install` and use
+the Google Chrome installed on the Mac:
+
+```
+E2E_CHANNEL=chrome npm run test:e2e
+```
+
 ## Test coverage
 
 ```

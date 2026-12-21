@@ -22,7 +22,15 @@ module.exports = defineConfig({
       screenshot: 'only-on-failure',
       trace: 'on-first-retry',
    },
-   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+   projects: [{
+      name: 'chromium',
+      use: {
+         ...devices['Desktop Chrome'],
+         // E2E_CHANNEL=chrome uses the installed Google Chrome, where Playwright
+         // has no Chromium to download (macOS 12)
+         channel: process.env.E2E_CHANNEL || undefined,
+      },
+   }],
    webServer: {
       command: 'php -S 127.0.0.1:8765',
       url: URL_APP + '/login.php',
