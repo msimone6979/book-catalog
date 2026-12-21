@@ -3,8 +3,8 @@
 Thumbs.bd
 
 # Dependencies
-node_modules/*
-vendor/*
+/node_modules/
+/vendor/
 
 /docs/sql/*
 
@@ -21,6 +21,24 @@ vendor/*
 
 # Images
 /upload/copertine/*
+/upload/profili/*
 
 # Configuration files
 inc/inc.conf.php
+# Doctrine generated proxies
+/data/DoctrineORMModule/Proxy/
+
+# Debug
+info.php
+
+# Twig cache
+/data/cache/
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# PHPUnit
+.phpunit.result.cache
+
+# PHPStan cache
+/var/

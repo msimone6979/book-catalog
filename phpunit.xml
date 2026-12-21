@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+         cacheResultFile=".phpunit.result.cache"
+         executionOrder="depends,defects"
+         failOnWarning="true">
+    <testsuites>
+        <!-- Model and middleware tests: no database needed -->
+        <testsuite name="unit">
+            <file>tests/ArticoloTest.php</file>
+            <file>tests/AuthenticationMiddlewareTest.php</file>
+            <file>tests/AnagraficaTest.php</file>
+            <file>tests/RobustezzaPasswordTest.php</file>
+            <file>tests/UrlTest.php</file>
+            <file>tests/VersioneTest.php</file>
+        </testsuite>
+        <!-- Repository tests: need inc/inc.conf.php and a migrated database with fake data -->
+        <testsuite name="database">
+            <file>tests/AlbumTest.php</file>
+            <file>tests/AziendaTest.php</file>
+            <file>tests/FilmTest.php</file>
+            <file>tests/ListaDesideriTest.php</file>
+            <file>tests/PersonaTest.php</file>
+            <file>tests/ProfiloTest.php</file>
+            <file>tests/UtenteTest.php</file>
+            <file>tests/VolumeTest.php</file>
+        </testsuite>
+    </testsuites>
+
+    <coverage processUncoveredFiles="false">
+        <include>
+            <directory suffix=".php">src</directory>
+            <directory suffix=".php">entities</directory>
+            <directory suffix=".php">repository</directory>
+        </include>
+    </coverage>
+
+    <php>
+        <ini name="error_reporting" value="-1"/>
+        <ini name="display_errors" value="1"/>
+    </php>
+</phpunit>

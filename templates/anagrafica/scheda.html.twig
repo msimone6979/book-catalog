@@ -1,0 +1,69 @@
+{#
+ # Detail page of a registry entry (person, company), with the articles that use it.
+ #
+ # campi      {etichetta: valore}: empty values are left out
+ # articoli   [{titolo, url, tipo, ruolo}]
+ #}
+{% extends 'layout/base.html.twig' %}
+
+{% block title %}{{ titolo }}{% endblock %}
+
+{% block content %}
+{% include 'partials/_messaggio.html.twig' %}
+
+<ol class="breadcrumb">
+   <li class="breadcrumb-item"><a href="{{ pagina }}">{{ elenco_titolo }}</a></li>
+   <li class="breadcrumb-item active">{{ titolo }}</li>
+</ol>
+
+<div class="row">
+   <div class="col-md-6 col-sm-12">
+      <div class="x_panel">
+         <div class="x_title">
+            <h2>{{ titolo }}</h2>
+            <ul class="nav navbar-right panel_toolbox">
+               <li><a href="{{ scheda }}?action=edit&amp;id={{ id }}" class="btn btn-round btn-warning" style="color: #fff"><i class="fa fa-edit"></i> Modifica</a></li>
+               <li>
+                  <form method="post" action="{{ scheda }}?action=delete&amp;id={{ id }}" style="display: inline" onsubmit="return confirm('Eliminare {{ nome_con_articolo|e('js') }}?');">
+                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                     <button type="submit" class="btn btn-round btn-danger"><i class="fa fa-trash"></i> Elimina</button>
+                  </form>
+               </li>
+            </ul>
+            <div class="clearfix"></div>
+         </div>
+         <div class="x_content">
+            <table class="table">
+               <tbody>
+                  {% for etichetta, valore in campi %}
+                  {% if valore is not same as(null) and valore is not same as('') %}
+                  <tr><th style="width: 160px">{{ etichetta }}</th><td style="white-space: pre-line">{{ valore }}</td></tr>
+                  {% endif %}
+                  {% endfor %}
+               </tbody>
+            </table>
+         </div>
+      </div>
+   </div>
+
+   <div class="col-md-6 col-sm-12">
+      <div class="x_panel">
+         <div class="x_title"><h2>Articoli ({{ articoli|length }})</h2><div class="clearfix"></div></div>
+         <div class="x_content">
+            {% if articoli is empty %}
+            <p>Nessun articolo collegato.</p>
+            {% else %}
+            <table class="table table-striped">
+               <thead><tr><th>Titolo</th><th>Tipo</th><th>Ruolo</th></tr></thead>
+               <tbody>
+                  {% for articolo in articoli %}
+                  <tr><td><a href="{{ articolo.url }}">{{ articolo.titolo }}</a></td><td>{{ articolo.tipo }}</td><td>{{ articolo.ruolo }}</td></tr>
+                  {% endfor %}
+               </tbody>
+            </table>
+            {% endif %}
+         </div>
+      </div>
+   </div>
+</div>
+{% endblock %}

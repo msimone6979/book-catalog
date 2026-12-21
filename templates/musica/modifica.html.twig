@@ -1,0 +1,18 @@
+{% extends 'articolo/modifica.html.twig' %}
+{% import 'articolo/_campi.html.twig' as campi %}
+
+{% set nome_completato = 'ascoltato' %}
+{% set etichetta_completato = 'Ascoltato' %}
+
+{% block campi_specifici %}
+{{ campi.testo('tracce', 'Numero di tracce', valori.tracce|default(''), 'number', 'min="1" max="1000"') }}
+{{ campi.testo('durata', 'Durata (minuti)', valori.durata|default(''), 'number', 'min="1" max="1000"') }}
+{{ campi.scelta('supporto', 'Supporto', supporti, valori.supporto|default('')) }}
+{% endblock %}
+
+{% block persone %}
+{{ campi.scelta('idArtisti', 'Artisti', persone, valori.idArtisti|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idCompositori', 'Compositori', persone, valori.idCompositori|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idProduttori', 'Produzione', persone, valori.idProduttori|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idEtichetta', 'Etichetta', aziende, valori.idEtichetta|default(''), false, '-', 'azienda') }}
+{% endblock %}

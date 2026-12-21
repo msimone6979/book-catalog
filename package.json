@@ -1,6 +1,6 @@
 {
   "name": "book-catalog",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Application to handle a catalog of books",
   "main": "index.js",
   "directories": {
@@ -16,9 +16,11 @@
     "gentelella": "^1.4.0",
     "jquery": "^3.6.0"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test:e2e": "playwright test"
   },
   "repository": {
     "type": "git",

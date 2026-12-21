@@ -118,3 +118,38 @@
 .profile_link:hover {
   color: #e7e7e7;
 }
+
+/* Uploaded photos are not always square */
+.foto-utente {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* Password strength: red, yellow, green */
+.robustezza-barra {
+  height: 8px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background: #e6e9ed;
+  overflow: hidden;
+}
+
+.robustezza-barra div {
+  height: 100%;
+  transition: width 0.2s, background-color 0.2s;
+}
+
+[data-livello="debole"] .robustezza-barra div {
+  width: 33%;
+  background: #d9534f;
+}
+
+[data-livello="media"] .robustezza-barra div {
+  width: 66%;
+  background: #f0c419;
+}
+
+[data-livello="sicura"] .robustezza-barra div {
+  width: 100%;
+  background: #26b99a;
+}

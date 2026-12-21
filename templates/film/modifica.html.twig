@@ -1,0 +1,18 @@
+{% extends 'articolo/modifica.html.twig' %}
+{% import 'articolo/_campi.html.twig' as campi %}
+
+{% set nome_completato = 'visto' %}
+{% set etichetta_completato = 'Visto' %}
+
+{% block campi_specifici %}
+{{ campi.testo('durata', 'Durata (minuti)', valori.durata|default(''), 'number', 'min="1" max="1000"') }}
+{{ campi.testo('paese', 'Paese', valori.paese|default('')) }}
+{{ campi.scelta('supporto', 'Supporto', supporti, valori.supporto|default('')) }}
+{% endblock %}
+
+{% block persone %}
+{{ campi.scelta('idRegisti', 'Regia', persone, valori.idRegisti|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idAttori', 'Cast', persone, valori.idAttori|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idSceneggiatori', 'Sceneggiatura', persone, valori.idSceneggiatori|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idCasaProduzione', 'Casa di produzione', aziende, valori.idCasaProduzione|default(''), false, '-', 'azienda') }}
+{% endblock %}

@@ -2,63 +2,43 @@
 
 namespace entities;
 
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Table;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\GeneratedValue;
+use Doctrine\ORM\Mapping as ORM;
 
-/**
- * @Entity
- * @Table(name="utente")
- */
+#[ORM\Entity]
+#[ORM\Table(name: 'utente')]
 class Utente
 {
-    /**
-     * @Id
-     * @GeneratedValue
-     * @Column(type="smallint")
-     */
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column(type: 'smallint')]
     private $id;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     private $nome;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     private $cognome;
 
-    /**
-     * @Column(type="string", unique=true)
-     */
+    #[ORM\Column(type: 'string', unique: true)]
     private $username;
 
-    /**
-     * @Column(type="string")
-     */
+    #[ORM\Column(type: 'string')]
     private $password;
 
-    /**
-     * @Column(type="smallint", options={"default":"0"})
-     */
+    #[ORM\Column(type: 'smallint', options: ['default' => '0'])]
     private $livello;
 
-    /**
-     * @Column(type="datetime", nullable=true)
-     */
+    /** Name of the file in upload/profili/ */
+    #[ORM\Column(type: 'string', nullable: true)]
+    private ?string $foto = null;
+
+    #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataPrimoAccesso;
 
-    /**
-     * @Column(type="datetime", nullable=true)
-     */
+    #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataUltimoAccesso;
 
-    /**
-     * @Column(type="datetime", nullable=true)
-     */
+    #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataUltimoAggiornamento;
 
     /**
@@ -130,7 +110,7 @@ class Utente
     }
 
     /**
-     * Get the value of password
+     * Get the stored password hash
      */
     public function getPassword()
     {
@@ -138,15 +118,50 @@ class Utente
     }
 
     /**
-     * Set the value of password
+     * Hash and set the password
      *
+     * @param string $plainPassword password in clear text
      * @return  self
      */
-    public function setPassword($password)
+    public function setPassword(string $plainPassword)
     {
-        $this->password = $password;
+        $this->password = password_hash($plainPassword, PASSWORD_DEFAULT);
 
         return $this;
+    }
+
+    /**
+     * Check a clear text password against the stored value.
+     *
+     * Passwords saved before hashing was introduced are stored in clear text:
+     * they are still accepted, so they can be rehashed at the next login.
+     */
+    public function verifyPassword(string $plainPassword): bool
+    {
+        if ($this->password === null || $this->password === '') {
+            return false;
+        }
+
+        if ($this->isPasswordHashed()) {
+            return password_verify($plainPassword, $this->password);
+        }
+
+        return hash_equals($this->password, $plainPassword);
+    }
+
+    /**
+     * True when the stored password must be (re)hashed: legacy clear text
+     * value or hash made with outdated algorithm/options.
+     */
+    public function passwordNeedsRehash(): bool
+    {
+        return !$this->isPasswordHashed()
+            || password_needs_rehash($this->password, PASSWORD_DEFAULT);
+    }
+
+    private function isPasswordHashed(): bool
+    {
+        return password_get_info((string) $this->password)['algo'] !== null;
     }
 
     /**
@@ -165,6 +180,18 @@ class Utente
     public function setLivello($livello)
     {
         $this->livello = $livello;
+
+        return $this;
+    }
+
+    public function getFoto(): ?string
+    {
+        return $this->foto;
+    }
+
+    public function setFoto(?string $foto): self
+    {
+        $this->foto = $foto;
 
         return $this;
     }

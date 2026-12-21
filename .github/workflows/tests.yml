@@ -1,0 +1,193 @@
+name: Tests
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phpunit:
+    name: PHPUnit (PHP 8.2, MariaDB)
+    runs-on: ubuntu-latest
+
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: catalog_test
+          MARIADB_USER: catalog
+          MARIADB_PASSWORD: catalog
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, mbstring, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Write the test configuration
+        run: |
+          cp inc/inc.conf-sample.php inc/inc.conf.php
+          # Point the LOCAL block (first occurrence of each variable) at the CI database
+          sed -i -E \
+            -e '0,/\$db_user = /s/\$db_user = "[^"]*";/$db_user = "catalog";/' \
+            -e '0,/\$db_password = /s/\$db_password = "[^"]*";/$db_password = "catalog";/' \
+            -e '0,/\$db_name = /s/\$db_name = "[^"]*";/$db_name = "catalog_test";/' \
+            inc/inc.conf.php
+          grep -n 'db_' inc/inc.conf.php | head -5
+
+      - name: Unit tests (no database)
+        run: vendor/bin/phpunit --testsuite unit
+
+      - name: Create the schema
+        run: php bin/console migrations:migrate --no-interaction
+
+      - name: Validate the Doctrine mapping
+        run: php bin/console orm:validate-schema
+
+      - name: Load fake data
+        run: php create-utente.php && php fill-database.php
+
+      - name: Database tests
+        run: vendor/bin/phpunit --testsuite database
+
+  e2e:
+    name: End-to-end (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: catalog_test
+          MARIADB_USER: catalog
+          MARIADB_PASSWORD: catalog
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, mbstring, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Write the test configuration
+        run: |
+          cp inc/inc.conf-sample.php inc/inc.conf.php
+          # Point the LOCAL block (first occurrence of each variable) at the CI database
+          sed -i -E \
+            -e '0,/\$db_user = /s/\$db_user = "[^"]*";/$db_user = "catalog";/' \
+            -e '0,/\$db_password = /s/\$db_password = "[^"]*";/$db_password = "catalog";/' \
+            -e '0,/\$db_name = /s/\$db_name = "[^"]*";/$db_name = "catalog_test";/' \
+            inc/inc.conf.php
+          grep -n 'db_' inc/inc.conf.php | head -5
+
+      # The pages load their CSS and JavaScript from node_modules
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Create the schema and load fake data
+        run: |
+          php bin/console migrations:migrate --no-interaction
+          php create-utente.php
+          php fill-database.php
+
+      - name: End-to-end tests
+        run: npm run test:e2e
+
+      - name: Upload the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: var/e2e/
+          retention-days: 7
+
+  phpstan:
+    name: PHPStan (level 5)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, fileinfo, mbstring, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/composer
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Static analysis
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github

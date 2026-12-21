@@ -2,446 +2,111 @@
 
 namespace entities;
 
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Table;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\GeneratedValue;
-use Doctrine\ORM\Mapping\ManyToOne;
-use Doctrine\ORM\Mapping\JoinColumn;
-use Doctrine\ORM\Mapping\OrderBy;
-
-
-
-
-require_once __DIR__ . '/../entities/Utente.php';
-require_once __DIR__ . '/../entities/Autore.php';
-require_once __DIR__ . '/../entities/CasaEditrice.php';
+use Doctrine\ORM\Mapping as ORM;
 
 /**
- * @Entity
- * @Table(name="volume")
+ * A book of the "Libri" module.
  */
-class Volume
+#[ORM\Entity]
+#[ORM\Table(name: 'volume')]
+class Volume extends Articolo
 {
+    public const TIPO = 'volume';
 
-    /**
-     * @Id
-     * @GeneratedValue
-     * @Column(type="smallint")
-     */
-    public $id;
+    #[ORM\Column(type: 'smallint', nullable: true)]
+    private ?int $pagine = null;
 
-    /**
-     * @Column(type="string",  unique=true)
-     */
-    public $titolo;
+    #[ORM\Column(type: 'boolean', options: ['default' => 0])]
+    private bool $formatoEbook = false;
 
-    /**
-     * @Column(type="string",  nullable=true)
-     */
-    public $sottotitolo;
+    #[ORM\Column(type: 'boolean', options: ['default' => 0])]
+    private bool $formatoCartaceo = false;
 
-    /**
-     * @Column(type="text", nullable=true)
-     */
-    public $descrizione;
+    #[ORM\ManyToOne(targetEntity: Azienda::class)]
+    #[ORM\JoinColumn(name: 'casa_editrice_id', nullable: true, onDelete: 'RESTRICT')]
+    private ?Azienda $casaEditrice = null;
 
-    /**
-     * @Column(type="string")
-     */
-    public $genere;
-
-    /**
-     * @Column(type="string", nullable=true)
-     */
-    public $immagine;
-
-    /**
-     * @Column(type="float", nullable=true, options={"default":"0"})
-     */
-    public $prezzo;
-
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
-    public $letto = false;
-
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
-    public $formatoEbook = false;
-
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
-    public $formatoCartaceo = false;
-
-    /**
-     * @Column(type="smallint", nullable=true)
-     */
-    public $anno;
-
-    /**
-     * @Column(type="smallint", nullable=true, options={"default":"0"})
-     */
-    public $pagine;
-
-    /**
-     * @Column(type="string", nullable=true)
-     */
-    public $lingua;
-
-    /**
-     * @ManyToOne(targetEntity="Utente")
-     * @JoinColumn(name="id_utente", referencedColumnName="id")
-     */
-    public $utente;
-
-    /**
-     * @ManyToOne(targetEntity="Autore")
-     * @JoinColumn(name="id_autore", referencedColumnName="id")     * 
-     * @OrderBy({"cognome" = "ASC"})
-     */
-    public $autore;
-
-    /**
-     * @ManyToOne(targetEntity="CasaEditrice")
-     * @JoinColumn(name="id_casa_editrice", referencedColumnName="id")
-     */
-    public $casaEditrice;
-
-    /**
-     * @Column(type="boolean", options={"default":"0"})
-     */
-    public $isWish = false;
-
-    /**
-     * Get the value of id
-     */
-    public function getId()
+    public function getTipo(): string
     {
-        return $this->id;
+        return self::TIPO;
     }
 
-    /**
-     * Set the value of titolo
-     *
-     * @return  self
-     */
-    public function setTitolo($titolo)
-    {
-        $this->titolo = $titolo;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of titolo
-     */
-    public function getTitolo()
-    {
-        return $this->titolo;
-    }
-
-    /**
-     * Set the value of sottotitolo
-     *
-     * @return  self
-     */
-    public function setSottotitolo($sottotitolo)
-    {
-        $this->sottotitolo = $sottotitolo;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of sottotitolo
-     */
-    public function getSottotitolo()
-    {
-        return $this->sottotitolo;
-    }
-
-    /**
-     * Get the value of descrizione
-     */
-    public function getDescrizione()
-    {
-        return $this->descrizione;
-    }
-
-    /**
-     * Set the value of descrizione
-     *
-     * @return  self
-     */
-    public function setDescrizione($descrizione)
-    {
-        $this->descrizione = $descrizione;
-
-        return $this;
-    }
-
-
-    /**
-     * Get the value of genere
-     */
-    public function getGenere()
-    {
-        return $this->genere;
-    }
-
-    /**
-     * Set the value of genere
-     *
-     * @return  self
-     */
-    public function setGenere($genere)
-    {
-        $this->genere = $genere;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of immagine
-     */
-    public function getImmagine()
-    {
-        return $this->immagine;
-    }
-
-    /**
-     * Set the value of immagine
-     *
-     * @return  self
-     */
-    public function setImmagine($immagine)
-    {
-        $this->immagine = $immagine;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of prezzo
-     */
-    public function getPrezzo()
-    {
-        return $this->prezzo;
-    }
-
-    /**
-     * Set the value of prezzo
-     *
-     * @return  self
-     */
-    public function setPrezzo($prezzo)
-    {
-        $this->prezzo = $prezzo;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of letto
-     */
-    public function getLetto()
-    {
-        return $this->letto;
-    }
-
-    /**
-     * Set the value of letto
-     *
-     * @return  self
-     */
-    public function setLetto($letto)
-    {
-        $this->letto = $letto;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of formatoEbook
-     */
-    public function getFormatoEbook()
-    {
-        return $this->formatoEbook;
-    }
-
-    /**
-     * Set the value of formatoEbook
-     *
-     * @return  self
-     */
-    public function setFormatoEbook($formatoEbook)
-    {
-        $this->formatoEbook = $formatoEbook;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of formatoCartaceo
-     */
-    public function getFormatoCartaceo()
-    {
-        return $this->formatoCartaceo;
-    }
-
-    /**
-     * Set the value of formatoCartaceo
-     *
-     * @return  self
-     */
-    public function setFormatoCartaceo($formatoCartaceo)
-    {
-        $this->formatoCartaceo = $formatoCartaceo;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of anno
-     */
-    public function getAnno()
-    {
-        return $this->anno;
-    }
-
-    /**
-     * Set the value of anno
-     *
-     * @return  self
-     */
-    public function setAnno($anno)
-    {
-        $this->anno = $anno;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of pagine
-     */
-    public function getPagine()
+    public function getPagine(): ?int
     {
         return $this->pagine;
     }
 
-    /**
-     * Set the value of pagine
-     *
-     * @return  self
-     */
-    public function setPagine($pagine)
+    public function setPagine($pagine): self
     {
-        $this->pagine = $pagine;
-
+        $this->pagine = ($pagine === null || $pagine === '') ? null : (int) $pagine;
         return $this;
     }
 
-    /**
-     * Get the value of lingua
-     */
-    public function getLingua()
+    public function getFormatoEbook(): bool
     {
-        return $this->lingua;
+        return $this->formatoEbook;
     }
 
-    /**
-     * Set the value of lingua
-     *
-     * @return  self
-     */
-    public function setLingua($lingua)
+    public function setFormatoEbook($formatoEbook): self
     {
-        $this->lingua = $lingua;
-
+        $this->formatoEbook = self::toBool($formatoEbook);
         return $this;
     }
 
-    /**
-     * Get the value of utente
-     */
-    public function getUtente()
+    public function getFormatoCartaceo(): bool
     {
-        return $this->utente;
+        return $this->formatoCartaceo;
     }
 
-    /**
-     * Set the value of utente
-     *
-     * @return  self
-     */
-    public function setUtente($utente)
+    public function setFormatoCartaceo($formatoCartaceo): self
     {
-        $this->utente = $utente;
-
+        $this->formatoCartaceo = self::toBool($formatoCartaceo);
         return $this;
     }
 
-    /**
-     * Get the value of autore
-     */
-    public function getAutore()
-    {
-        return $this->autore;
-    }
-
-    /**
-     * Set the value of autore
-     *
-     * @return  self
-     */
-    public function setAutore($autore)
-    {
-        $this->autore = $autore;
-
-        return $this;
-    }
-
-    /**
-     * Get the value of casaEditrice
-     */
-    public function getCasaEditrice()
+    public function getCasaEditrice(): ?Azienda
     {
         return $this->casaEditrice;
     }
 
-    /**
-     * Set the value of casaEditrice
-     *
-     * @return  self
-     */
-    public function setCasaEditrice($casaEditrice)
+    public function setCasaEditrice(?Azienda $casaEditrice): self
     {
         $this->casaEditrice = $casaEditrice;
-
         return $this;
     }
 
     /**
-     * Get the value of isWish
+     * @return Persona[]
      */
-    public function isWish()
+    public function getAutori(): array
     {
-        return $this->isWish();
+        return $this->getPersone(RuoloPersona::AUTORE);
     }
 
     /**
-     * Set the value of isWish
-     *
-     * @return  self
+     * First author: the web pages still handle one author per book.
      */
-    public function setIsWish($isWish)
+    public function getAutore(): ?Persona
     {
-        $this->isWish = $isWish;
+        return $this->getAutori()[0] ?? null;
+    }
 
-        return $this;
+    /**
+     * Set a single author (replaces the current authors).
+     */
+    public function setAutore(?Persona $autore): self
+    {
+        return $this->setPersone(RuoloPersona::AUTORE, $autore ? [$autore] : []);
+    }
+
+    /** Alias kept for the web pages: a book is "completed" when read. */
+    public function getLetto(): bool
+    {
+        return $this->isCompletato();
+    }
+
+    public function setLetto($letto): self
+    {
+        return $this->setCompletato($letto);
     }
 }

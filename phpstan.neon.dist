@@ -1,0 +1,58 @@
+# PHPStan configuration. Extensions (Doctrine, PHPUnit) are loaded by
+# phpstan/extension-installer. The code has no known errors: fix new ones
+# instead of adding a baseline.
+
+parameters:
+    level: 5
+    phpVersion: 80200
+
+    # Settings each developer changes in inc/inc.conf.php: do not assume the
+    # values of inc/inc.conf-sample.php
+    dynamicConstantNames:
+        - DEBUG
+        - MODE
+
+    paths:
+        - src
+        - entities
+        - repository
+        - public
+        - migrations
+        - tests
+        - bin
+        - bin/console
+        - inc
+        - bootstrap.php
+        - anagrafiche
+        - desideri
+        - film
+        - libri
+        - musica
+        - profilo
+        - migrations.php
+        - authenticate.php
+        - create-utente.php
+        - dashboard.php
+        - fill-database.php
+        - index.php
+        - login.php
+        - logout.php
+
+    excludePaths:
+        # Local configuration, not versioned (copied from inc.conf-sample.php)
+        - inc/inc.conf.php (?)
+
+    ignoreErrors:
+        # inc/inc.conf.php is local and not versioned: it exists on a developer
+        # machine but not in a fresh checkout, so the result must not depend on it.
+        -
+            message: '#inc/inc\.conf\.php#'
+            identifiers:
+                - includeOnce.fileNotFound
+                - requireOnce.fileNotFound
+            reportUnmatched: false
+
+    doctrine:
+        objectManagerLoader: tests/phpstan/object-manager.php
+
+    tmpDir: var/phpstan

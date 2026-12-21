@@ -2,7 +2,10 @@
 define("DEBUG", true);   // modalità notifica log
 define("MODE", "LOCAL"); // LOCAL, ONLINE  (modalità di esecuzione server)
 
-$documentRoot =  $_SERVER["DOCUMENT_ROOT"];
+$documentRoot = $_SERVER["DOCUMENT_ROOT"] ?? dirname(__DIR__);
+
+// Server name and port are not defined when running from the command line
+$serverHost = ($_SERVER["SERVER_NAME"] ?? "localhost") . ":" . ($_SERVER["SERVER_PORT"] ?? "80");
 
 $token = '------';
 define("TOKEN", $token);
@@ -22,15 +25,17 @@ if (MODE == "LOCAL") {
     $db_name = "-------";
     $db_host = "--------";
     $db_port = "-----";
+} else {
+    throw new RuntimeException("MODE non valido: " . MODE . " (valori ammessi: LOCAL, ONLINE)");
 }
 
-define("WEB_ROOT", "http://" . $_SERVER["SERVER_NAME"] . ":" . $_SERVER["SERVER_PORT"]);
+define("WEB_ROOT", "http://" . $serverHost);
 
 // Percorso filesystem - upload file
 define("IMG_PATH_ROOT", $documentRoot . "/upload");
 
 // Percorso web - recupero immagini (Frontend/App)
-define("IMG_URL_BASE", "http://" . $_SERVER["SERVER_NAME"] . ":" . $_SERVER["SERVER_PORT"] . "/upload/");
+define("IMG_URL_BASE", "http://" . $serverHost . "/upload/");
 
 /** Database **/
 define("DATABASE_URL", "mysql:host=$db_host;port=$db_port;dbname=$db_name;charset=utf8");

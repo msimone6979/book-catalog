@@ -1,36 +1,138 @@
 <?php
 
-use entities\CasaEditrice;
+use App\Api\CatalogoNormalizer;
+use App\Catalogo\AlbumData;
+use App\Catalogo\FilmData;
+use App\Auth\SessionAuthenticator;
+use App\Desideri\ListaDesideri;
+use App\Middleware\AuthenticationMiddleware;
+use entities\Album;
+use entities\Articolo;
+use entities\Azienda;
+use entities\Film;
+use entities\Persona;
 use entities\Volume;
-use entities\Autore;
-
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Factory\AppFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../Repository/VolumeRepository.php';
-require __DIR__ . '/../Repository/UtenteRepository.php';
-require __DIR__ . '/../Repository/CasaEditriceRepository.php';
-require __DIR__ . '/../Repository/AutoreRepository.php';
+require_once __DIR__ . '/../repository/VolumeRepository.php';
+require_once __DIR__ . '/../repository/UtenteRepository.php';
+require_once __DIR__ . '/../repository/AziendaRepository.php';
+require_once __DIR__ . '/../repository/PersonaRepository.php';
+require_once __DIR__ . '/../repository/FilmRepository.php';
+require_once __DIR__ . '/../repository/AlbumRepository.php';
 
 $app = AppFactory::create();
 $app->setBasePath("/public");
+$app->addBodyParsingMiddleware();
 
-$app->get('/', function (Request $request, Response $response, $args) {
+// Every API route requires an authenticated user, except the public paths
+$app->add(new AuthenticationMiddleware(
+    $app->getResponseFactory(),
+    [new SessionAuthenticator()],
+    ['/'],
+    $app->getBasePath()
+));
+
+/**
+ * Write a JSON response.
+ */
+function json(Response $response, $data, int $status = 200): Response
+{
+    $response->getBody()->write(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+    return $response
+        ->withHeader('Content-Type', 'application/json')
+        ->withStatus($status);
+}
+
+/**
+ * Write an error message (plain text, shown as is by the web pages).
+ */
+function error(Response $response, string $message, int $status): Response
+{
+    $response->getBody()->write($message);
+    return $response
+        ->withHeader('Content-Type', 'application/json')
+        ->withStatus($status);
+}
+
+function param(array $data, string $key, $default = null)
+{
+    return array_key_exists($key, $data) ? $data[$key] : $default;
+}
+
+/**
+ * Id of the user making the request.
+ */
+function idUtente(Request $request): int
+{
+    return (int) $request->getAttribute('user')['id'];
+}
+
+function listaDesideri(): ListaDesideri
+{
+    global $entity_manager;
+    return new ListaDesideri($entity_manager);
+}
+
+/**
+ * Apply the isWish value of an update. When isWish is sent, true adds the article
+ * to the wish list of the user and false marks it as bought; when it is left
+ * out, the wish lists do not change.
+ */
+function aggiornaDesiderio(Request $request, Articolo $articolo): void
+{
+    $data = (array) $request->getParsedBody();
+    if (!array_key_exists('isWish', $data)) {
+        return;
+    }
+    filter_var($data['isWish'], FILTER_VALIDATE_BOOLEAN)
+        ? listaDesideri()->aggiungi(idUtente($request), $articolo)
+        : listaDesideri()->compra(idUtente($request), $articolo);
+}
+
+/**
+ * Save a new article, in the catalog or in the wish list of the user.
+ */
+function salvaNuovo(Request $request, Articolo $articolo, callable $salva): void
+{
+    $data = (array) $request->getParsedBody();
+    $desiderato = filter_var($data['isWish'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    listaDesideri()->salvaNuovo(idUtente($request), $articolo, $desiderato, $salva);
+}
+
+/**
+ * Copy the request data on a book.
+ */
+function fillVolume(Volume $volume, array $data): Volume
+{
+    $personaRepository = new PersonaRepository();
+    $aziendaRepository = new AziendaRepository();
+
+    $idAutore = param($data, 'idAutore');
+    $idCasaEditrice = param($data, 'idCasaEditrice');
+
+    return $volume
+        ->setTitolo(param($data, 'titolo'))
+        ->setSottotitolo(param($data, 'sottotitolo'))
+        ->setDescrizione(param($data, 'descrizione'))
+        ->setGenere(param($data, 'genere'))
+        ->setAnno(param($data, 'anno'))
+        ->setPagine(param($data, 'pagine'))
+        ->setLingua(param($data, 'lingua'))
+        ->setPrezzo(param($data, 'prezzo'))
+        ->setImmagine(param($data, 'immagine'))
+        ->setLetto(param($data, 'letto', false))
+        ->setFormatoCartaceo(param($data, 'formatoCartaceo', false))
+        ->setFormatoEbook(param($data, 'formatoEbook', false))
+        ->setAutore($idAutore > 0 ? $personaRepository->findById($idAutore) : null)
+        ->setCasaEditrice($idCasaEditrice > 0 ? $aziendaRepository->findById($idCasaEditrice) : null);
+}
+
+$app->get('/', function (Request $request, Response $response) {
     $response->getBody()->write("Hello world!");
-    return $response;
-});
-
-$app->get('/hello/{name}', function (Request $request, Response $response, $args) {
-    $name = $args['name'];
-    $response->getBody()->write("Hello, $name ");
-    return $response;
-});
-
-
-$app->get('/test', function (Request $request, Response $response, $args) {
-    $response->getBody()->write("Test !!!");
     return $response;
 });
 
@@ -38,497 +140,453 @@ $app->get('/test', function (Request $request, Response $response, $args) {
  * VOLUME
  */
 $app->get('/volume/list[/{orderFiel}[/{sort}]]', function (Request $request, Response $response, $args) {
-
-    $sort = ($args && $args['sort']) ? $args['sort'] : null;
-    $orderFiel = ($args && $args['orderFiel']) ? $args['orderFiel'] : null;
-
     $params = $request->getQueryParams();
 
-    $titolo = (isset($params['titolo'])) ? $params['titolo'] : null;
-    $genere = (isset($params['genere'])) ? $params['genere'] : null;
-    $anno = (isset($params['anno'])) ? $params['anno'] : null;
-    $nome = (isset($params['nome'])) ? $params['nome'] : null;
-    $cognome = (isset($params['cognome'])) ? $params['cognome'] : null;
-    $nazionalita = (isset($params['nazionalita'])) ? $params['nazionalita'] : null;
-    $isWish = (isset($params['isWish'])) ? $params['isWish'] : false;
+    $volumi = (new VolumeRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderFiel'] ?? null,
+        [
+            'titolo' => param($params, 'titolo'),
+            'genere' => param($params, 'genere'),
+            'anno' => param($params, 'anno'),
+            'autore' => param($params, 'autore'),
+            'nome' => param($params, 'nome'),
+            'cognome' => param($params, 'cognome'),
+            'nazionalita' => param($params, 'nazionalita'),
+            'isWish' => param($params, 'isWish', false),
+            'idUtente' => idUtente($request),
+        ]
+    );
 
-    $volumeRepository = new VolumeRepository();
-    $volumi = $volumeRepository->getList($sort, $orderFiel, $titolo, $genere, $anno, $nome, $cognome, $nazionalita, $isWish);
-
-    $serializer = JMS\Serializer\SerializerBuilder::create()->build();
-    $payload = $serializer->serialize($volumi, 'json');
-
-    $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-    return $response
-        ->withHeader('Content-Type', 'application/json')
-        ->withStatus(201);
+    return json($response, CatalogoNormalizer::articoli($volumi, listaDesideri()->idArticoli(idUtente($request))));
 });
 
 $app->get('/volume/{id}', function (Request $request, Response $response, $args) {
+    $volume = (new VolumeRepository())->findById($args['id']);
 
-    $id = $args['id'];
-
-    $volumeRepository = new VolumeRepository();
-    $volumi = $volumeRepository->findById($id);
-
-    if ($volumi) {
-        $serializer = JMS\Serializer\SerializerBuilder::create()->build();
-        $payload = $serializer->serialize($volumi, 'json');
-
-        $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
-    } else {
-        $response->getBody()->write("{'error':'Nessun volume trovato per l'id specificato'}");
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(404);
-    }
+    return $volume
+        ? json($response, CatalogoNormalizer::volume($volume, listaDesideri()->contiene(idUtente($request), $volume)))
+        : json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
 });
-$app->addBodyParsingMiddleware();
+
 $app->put('/volume/{id}', function (Request $request, Response $response, $args) {
-
     try {
-        $id = $args['id'];
-
-        $request_data = $request->getParsedBody();
-
-        $isWish = $request_data['isWish'];
-        $titolo = $request_data['titolo'];
-        $sottotitolo =  $request_data['sottotitolo'];
-        $descrizione = $request_data['descrizione'];
-        $genere = $request_data['genere'];
-        $anno = $request_data['anno'];
-        $pagine = $request_data['pagine'];
-        $lingua = $request_data['lingua'];
-        $prezzo = $request_data['prezzo'];
-        $immagine = $request_data['immagine'];
-        $idCasaEditrice = $request_data['idCasaEditrice'];
-        $idAutore = $request_data['idAutore'];
-        $letto = $request_data['letto'];
-        $formatoCartaceo = $request_data['formatoCartaceo'];
-        $formatoEbook = $request_data['formatoEbook'];
-
         $volumeRepository = new VolumeRepository();
-        $volume = $volumeRepository->findById($id);
+        $volume = $volumeRepository->findById($args['id']);
+        if (!$volume) {
+            return json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
+        }
 
-        $autoreRepository = new AutoreRepository();
-        $autore = $autoreRepository->findById($idAutore);
-
-        $casaEditriceRepository = new CasaEditriceRepository();
-        $casaEditrice = $casaEditriceRepository->findById($idCasaEditrice);
-
-        $volume->setIsWish($isWish);
-        $volume->setTitolo($titolo);
-        $volume->setSottotitolo($sottotitolo);
-        $volume->setDescrizione($descrizione);
-        $volume->setGenere($genere);
-        $volume->setAnno($anno);
-        $volume->setPagine($pagine);
-        $volume->setLingua($lingua);
-        $volume->setPrezzo($prezzo);
-        $volume->setImmagine($immagine);
-        $volume->setCasaEditrice($casaEditrice);
-        $volume->setAutore($autore);
-        $volume->setLetto($letto);
-        $volume->setFormatoCartaceo($formatoCartaceo);
-        $volume->setFormatoEbook($formatoEbook);
-
+        fillVolume($volume, (array) $request->getParsedBody());
         $volumeRepository->update($volume);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
-    } catch (Exception $exception) {
+        aggiornaDesiderio($request, $volume);
 
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return json($response, ['id' => $volume->getId()]);
+    } catch (Exception $exception) {
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
-$app->addBodyParsingMiddleware();
 $app->post('/volume', function (Request $request, Response $response) {
-
     try {
+        $volume = fillVolume(new Volume(), (array) $request->getParsedBody());
+        salvaNuovo($request, $volume, fn () => (new VolumeRepository())->save($volume));
 
-        $request_data = $request->getParsedBody();
-
-        $isWish = boolval($request_data['isWish']);
-        $titolo = $request_data['titolo'];
-        $sottotitolo = $request_data['sottotitolo'];
-        $descrizione = $request_data['descrizione'];
-        $genere = $request_data['genere'];
-        $anno = $request_data['anno'];
-        $pagine = $request_data['pagine'];
-        $lingua = $request_data['lingua'];
-        $prezzo = $request_data['prezzo'];
-        $immagine = $request_data['immagine'];
-        $idCasaEditrice = $request_data['idCasaEditrice'];
-        $idAutore = $request_data['idAutore'];
-        $letto = $request_data['letto'];
-        $formatoCartaceo = $request_data['formatoCartaceo'];
-        $formatoEbook = $request_data['formatoEbook'];
-
-
-        $autoreRepository = new AutoreRepository();
-        $autore = $autoreRepository->findById($idAutore);
-
-        $casaEditriceRepository = new CasaEditriceRepository();
-        $casaEditrice = $casaEditriceRepository->findById($idCasaEditrice);
-
-        $volumeRepository = new VolumeRepository();
-
-        $volume = new Volume();
-        $volume->setIsWish($isWish);
-        $volume->setTitolo($titolo);
-        $volume->setSottotitolo($sottotitolo);
-        $volume->setDescrizione($descrizione);
-        $volume->setGenere($genere);
-        $volume->setAnno($anno);
-        $volume->setPagine($pagine);
-        $volume->setLingua($lingua);
-        $volume->setPrezzo($prezzo);
-        $volume->setImmagine($immagine);
-        $volume->setCasaEditrice($casaEditrice);
-        $volume->setAutore($autore);
-        $volume->setLetto($letto);
-        $volume->setFormatoCartaceo($formatoCartaceo);
-        $volume->setFormatoEbook($formatoEbook);
-
-        $volumeRepository->save($volume);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
+        return json($response, ['id' => $volume->getId()]);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
-$app->addBodyParsingMiddleware();
 $app->post('/volume/{id}/buy', function (Request $request, Response $response, $args) {
-
     try {
-
-        $id = $args['id'];
         $volumeRepository = new VolumeRepository();
-        $volume = $volumeRepository->findById($id);
-        $volumeRepository->buy($volume);
+        $volume = $volumeRepository->findById($args['id']);
+        if (!$volume) {
+            return json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
+        }
+        listaDesideri()->compra(idUtente($request), $volume);
 
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
+        return json($response, ['id' => $volume->getId()]);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
 $app->delete('/volume/{id}', function (Request $request, Response $response, $args) {
-
-    $id = $args['id'];
-
     $volumeRepository = new VolumeRepository();
-    $volume = $volumeRepository->findById($id);
-
-    if ($volume) {
-        $volumeRepository->delete($volume);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
-    } else {
-        $response->getBody()->write('{"error":"Nessun volume trovato per l\'id specificato"}');
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(404);
+    $volume = $volumeRepository->findById($args['id']);
+    if (!$volume) {
+        return json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
     }
+    $volumeRepository->delete($volume);
+
+    return json($response, ['id' => (int) $args['id']]);
+});
+
+/***
+ * FILM
+ */
+$app->get('/film/list[/{orderField}[/{sort}]]', function (Request $request, Response $response, $args) {
+    $params = $request->getQueryParams();
+
+    $film = (new FilmRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderField'] ?? null,
+        [
+            'titolo' => param($params, 'titolo'),
+            'genere' => param($params, 'genere'),
+            'anno' => param($params, 'anno'),
+            'supporto' => param($params, 'supporto'),
+            'regista' => param($params, 'regista'),
+            'attore' => param($params, 'attore'),
+            'isWish' => param($params, 'isWish', false),
+            'idUtente' => idUtente($request),
+        ]
+    );
+
+    return json($response, CatalogoNormalizer::articoli($film, listaDesideri()->idArticoli(idUtente($request))));
+});
+
+$app->get('/film/{id}', function (Request $request, Response $response, $args) {
+    $film = (new FilmRepository())->findById($args['id']);
+
+    return $film
+        ? json($response, CatalogoNormalizer::film($film, listaDesideri()->contiene(idUtente($request), $film)))
+        : json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+});
+
+$app->post('/film', function (Request $request, Response $response) {
+    global $entity_manager;
+    try {
+        $film = (new FilmData($entity_manager))->fill(new Film(), (array) $request->getParsedBody());
+        salvaNuovo($request, $film, fn () => (new FilmRepository())->save($film));
+
+        return json($response, ['id' => $film->getId()], 201);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->put('/film/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    try {
+        $filmRepository = new FilmRepository();
+        $film = $filmRepository->findById($args['id']);
+        if (!$film) {
+            return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+        }
+
+        (new FilmData($entity_manager))->fill($film, (array) $request->getParsedBody());
+        $filmRepository->update($film);
+        aggiornaDesiderio($request, $film);
+
+        return json($response, ['id' => $film->getId()]);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->post('/film/{id}/buy', function (Request $request, Response $response, $args) {
+    $filmRepository = new FilmRepository();
+    $film = $filmRepository->findById($args['id']);
+    if (!$film) {
+        return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+    }
+    listaDesideri()->compra(idUtente($request), $film);
+
+    return json($response, ['id' => $film->getId()]);
+});
+
+$app->delete('/film/{id}', function (Request $request, Response $response, $args) {
+    $filmRepository = new FilmRepository();
+    $film = $filmRepository->findById($args['id']);
+    if (!$film) {
+        return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+    }
+    $filmRepository->delete($film);
+
+    return json($response, ['id' => (int) $args['id']]);
+});
+
+/***
+ * ALBUM
+ */
+$app->get('/album/list[/{orderField}[/{sort}]]', function (Request $request, Response $response, $args) {
+    $params = $request->getQueryParams();
+
+    $album = (new AlbumRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderField'] ?? null,
+        [
+            'titolo' => param($params, 'titolo'),
+            'genere' => param($params, 'genere'),
+            'anno' => param($params, 'anno'),
+            'supporto' => param($params, 'supporto'),
+            'artista' => param($params, 'artista'),
+            'compositore' => param($params, 'compositore'),
+            'isWish' => param($params, 'isWish', false),
+            'idUtente' => idUtente($request),
+        ]
+    );
+
+    return json($response, CatalogoNormalizer::articoli($album, listaDesideri()->idArticoli(idUtente($request))));
+});
+
+$app->get('/album/{id}', function (Request $request, Response $response, $args) {
+    $album = (new AlbumRepository())->findById($args['id']);
+
+    return $album
+        ? json($response, CatalogoNormalizer::album($album, listaDesideri()->contiene(idUtente($request), $album)))
+        : json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+});
+
+$app->post('/album', function (Request $request, Response $response) {
+    global $entity_manager;
+    try {
+        $album = (new AlbumData($entity_manager))->fill(new Album(), (array) $request->getParsedBody());
+        salvaNuovo($request, $album, fn () => (new AlbumRepository())->save($album));
+
+        return json($response, ['id' => $album->getId()], 201);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->put('/album/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    try {
+        $albumRepository = new AlbumRepository();
+        $album = $albumRepository->findById($args['id']);
+        if (!$album) {
+            return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+        }
+
+        (new AlbumData($entity_manager))->fill($album, (array) $request->getParsedBody());
+        $albumRepository->update($album);
+        aggiornaDesiderio($request, $album);
+
+        return json($response, ['id' => $album->getId()]);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->post('/album/{id}/buy', function (Request $request, Response $response, $args) {
+    $albumRepository = new AlbumRepository();
+    $album = $albumRepository->findById($args['id']);
+    if (!$album) {
+        return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+    }
+    listaDesideri()->compra(idUtente($request), $album);
+
+    return json($response, ['id' => $album->getId()]);
+});
+
+$app->delete('/album/{id}', function (Request $request, Response $response, $args) {
+    $albumRepository = new AlbumRepository();
+    $album = $albumRepository->findById($args['id']);
+    if (!$album) {
+        return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+    }
+    $albumRepository->delete($album);
+
+    return json($response, ['id' => (int) $args['id']]);
+});
+
+/***
+ * DESIDERI: wish list of the user, with articles of every type
+ */
+$app->get('/desideri', function (Request $request, Response $response) {
+    $articoli = listaDesideri()->articoli(idUtente($request));
+
+    return json($response, CatalogoNormalizer::articoli($articoli, array_map(fn (Articolo $a) => (int) $a->getId(), $articoli)));
+});
+
+$app->put('/desideri/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    $articolo = $entity_manager->find(Articolo::class, (int) $args['id']);
+    if (!$articolo) {
+        return json($response, ['error' => "Nessun articolo trovato per l'id specificato"], 404);
+    }
+    listaDesideri()->aggiungi(idUtente($request), $articolo);
+
+    return json($response, ['id' => $articolo->getId()]);
+});
+
+$app->delete('/desideri/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    $articolo = $entity_manager->find(Articolo::class, (int) $args['id']);
+    if (!$articolo) {
+        return json($response, ['error' => "Nessun articolo trovato per l'id specificato"], 404);
+    }
+    // "eliminato": it was not in the catalog and nobody else wished it
+    $eliminato = listaDesideri()->rimuovi(idUtente($request), $articolo);
+
+    return json($response, ['id' => (int) $args['id'], 'eliminato' => $eliminato]);
 });
 
 /***
  * UTENTE
  */
-$app->get('/utente/list', function (Request $request, Response $response, $args) {
-
-    $utenteRepository = new UtenteRepository();
-    $utenti = $utenteRepository->getList();
-
-    $payload = json_encode($utenti);
-    $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-    return $response
-        ->withHeader('Content-Type', 'application/json')
-        ->withStatus(201);
+$app->get('/utente/list', function (Request $request, Response $response) {
+    return json($response, (new UtenteRepository())->getList());
 });
 
 /***
- * CASA-EDITRICE
+ * CASA-EDITRICE (Azienda)
  */
 $app->get('/casa-editrice/list[/{orderFiel}[/{sort}]]', function (Request $request, Response $response, $args) {
-
-    $sort = ($args && $args['sort']) ? $args['sort'] : null;
-    $orderFiel = ($args && $args['orderFiel']) ? $args['orderFiel'] : null;
-
     $params = $request->getQueryParams();
 
-    $denominazione = (isset($params['denominazione'])) ? $params['denominazione'] : null;
-    $nazione = (isset($params['nazione'])) ? $params['nazione'] : null;
+    $aziende = (new AziendaRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderFiel'] ?? null,
+        param($params, 'denominazione'),
+        param($params, 'nazione')
+    );
 
-    $casaEditriceRepository = new CasaEditriceRepository();
-    $casaEditrice = $casaEditriceRepository->getList($sort, $orderFiel, $denominazione, $nazione);
-
-    $payload = json_encode($casaEditrice);
-    $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-    return $response
-        ->withHeader('Content-Type', 'application/json')
-        ->withStatus(201);
+    return json($response, CatalogoNormalizer::collection($aziende, [CatalogoNormalizer::class, 'azienda']));
 });
 
 $app->get('/casa-editrice/{id}', function (Request $request, Response $response, $args) {
+    $azienda = (new AziendaRepository())->findById($args['id']);
 
-    $id = $args['id'];
-
-    $casaEditriceRepository = new CasaEditriceRepository();
-    $casaEditrice = $casaEditriceRepository->findById($id);
-
-    if ($casaEditrice) {
-        $serializer = JMS\Serializer\SerializerBuilder::create()->build();
-        $payload = $serializer->serialize($casaEditrice, 'json');
-
-        $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
-    } else {
-        $response->getBody()->write("{'error':'Nessuna casa editrice trovata per l'id specificato'}");
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(404);
-    }
+    return $azienda
+        ? json($response, CatalogoNormalizer::azienda($azienda))
+        : json($response, ['error' => "Nessuna casa editrice trovata per l'id specificato"], 404);
 });
 
-$app->addBodyParsingMiddleware();
 $app->put('/casa-editrice/{id}', function (Request $request, Response $response, $args) {
-
     try {
-        $id = $args['id'];
+        $aziendaRepository = new AziendaRepository();
+        $azienda = $aziendaRepository->findById($args['id']);
+        if (!$azienda) {
+            return json($response, ['error' => "Nessuna casa editrice trovata per l'id specificato"], 404);
+        }
 
-        $request_data = $request->getParsedBody();
-        $denominazione = $request_data['denominazione'];
-        $nazione = $request_data['nazione'];
-        $url = $request_data['url'];
+        $data = (array) $request->getParsedBody();
+        $azienda->setDenominazione(param($data, 'denominazione'))
+            ->setNazione(param($data, 'nazione'))
+            ->setUrl(param($data, 'url'));
+        $aziendaRepository->update($azienda);
 
-
-        $casaEditriceRepository = new CasaEditriceRepository();
-        $casaEditrice = $casaEditriceRepository->findById($id);
-
-        $casaEditrice->setDenominazione($denominazione);
-        $casaEditrice->setNazione($nazione);
-        $casaEditrice->setUrl($url);
-
-        $casaEditriceRepository->update($casaEditrice);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
+        return json($response, ['id' => $azienda->getId()]);
     } catch (Exception $exception) {
-
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
-$app->addBodyParsingMiddleware();
-$app->post('/casa-editrice', function (Request $request, Slim\Http\Response $response) {
-
+$app->post('/casa-editrice', function (Request $request, Response $response) {
     try {
+        $data = (array) $request->getParsedBody();
+        $azienda = (new Azienda())
+            ->setDenominazione(param($data, 'denominazione'))
+            ->setNazione(param($data, 'nazione', ''))
+            ->setUrl(param($data, 'url', ''));
 
-        $request_data = $request->getParsedBody();
-        $denominazione = $request_data['denominazione'];
-        $nazione = (isset($request_data['nazione'])) ? $request_data['nazione'] : "";
-        $url = (isset($request_data['url'])) ?  $request_data['url'] : "";
-
-        $casaEditrice = new CasaEditrice();
-        $casaEditrice->setDenominazione($denominazione);
-        $casaEditrice->setNazione($nazione);
-        $casaEditrice->setUrl($url);
-
-        $casaEditriceRepository = new CasaEditriceRepository();
-        $idCasaEditrice = $casaEditriceRepository->save($casaEditrice);
-
-        return $response->withHeader('Content-Type', 'application/json')
-            ->withJson('{"id" : ' . $idCasaEditrice . '}', 201);
+        return json($response, ['id' => (new AziendaRepository())->save($azienda)], 201);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
 $app->delete('/casa-editrice/{id}', function (Request $request, Response $response, $args) {
-
     try {
-        $id = $args['id'];
-
-        $casaEditriceRepository = new CasaEditriceRepository();
-        $casaEditrice = $casaEditriceRepository->findById($id);
-
-        if ($casaEditrice) {
-            $casaEditriceRepository->delete($casaEditrice);
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } else {
-            $response->getBody()->write('{"error":"Nessuna casa editrice trovata per l\'id specificato"}');
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(404);
+        $aziendaRepository = new AziendaRepository();
+        $azienda = $aziendaRepository->findById($args['id']);
+        if (!$azienda) {
+            return json($response, ['error' => "Nessuna casa editrice trovata per l'id specificato"], 404);
         }
+        $aziendaRepository->delete($azienda);
+
+        return json($response, ['id' => (int) $args['id']]);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
+
 /***
- * AUTORE
+ * AUTORE (Persona)
  */
-$app->get('/autore/list[/{orderFiel}[/{sort}]]', function ($request, $response, array $args) {
-
-    $sort = ($args && $args['sort']) ? $args['sort'] : null;
-    $orderFiel = ($args && $args['orderFiel']) ? $args['orderFiel'] : null;
-
+$app->get('/autore/list[/{orderFiel}[/{sort}]]', function (Request $request, Response $response, $args) {
     $params = $request->getQueryParams();
 
-    $nome = (isset($params['nome'])) ? $params['nome'] : null;
-    $cognome = (isset($params['cognome'])) ? $params['cognome'] : null;
-    $nazionalita = (isset($params['nazionalita'])) ? $params['nazionalita'] : null;
+    $persone = (new PersonaRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderFiel'] ?? null,
+        param($params, 'nome'),
+        param($params, 'cognome'),
+        param($params, 'nazionalita')
+    );
 
-    $autoreRepository = new AutoreRepository();
-    $autori = $autoreRepository->getList($sort, $orderFiel, $nome, $cognome, $nazionalita);
-
-    $payload = json_encode($autori);
-    $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-    return $response
-        ->withHeader('Content-Type', 'application/json')
-        ->withStatus(201);
+    return json($response, CatalogoNormalizer::collection($persone, [CatalogoNormalizer::class, 'persona']));
 });
 
 $app->get('/autore/{id}', function (Request $request, Response $response, $args) {
+    $persona = (new PersonaRepository())->findById($args['id']);
 
-    $id = $args['id'];
-
-    $autoreRepository = new AutoreRepository();
-    $autore = $autoreRepository->findById($id);
-
-    if ($autore) {
-        $serializer = JMS\Serializer\SerializerBuilder::create()->build();
-        $payload = $serializer->serialize($autore, 'json');
-
-        $response->getBody()->write($payload, JSON_PRETTY_PRINT);
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
-    } else {
-        $response->getBody()->write("{'error':'Nessun autore trovato per l'id specificato'}");
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(404);
-    }
+    return $persona
+        ? json($response, CatalogoNormalizer::persona($persona))
+        : json($response, ['error' => "Nessun autore trovato per l'id specificato"], 404);
 });
 
-$app->addBodyParsingMiddleware();
 $app->put('/autore/{id}', function (Request $request, Response $response, $args) {
-
     try {
-        $id = $args['id'];
+        $personaRepository = new PersonaRepository();
+        $persona = $personaRepository->findById($args['id']);
+        if (!$persona) {
+            return json($response, ['error' => "Nessun autore trovato per l'id specificato"], 404);
+        }
 
-        $request_data = $request->getParsedBody();
-        $nome = $request_data['nome'];
-        $cognome = $request_data['cognome'];
-        $note = $request_data['note'];
-        $nazionalita = $request_data['nazionalita'];
+        $data = (array) $request->getParsedBody();
+        $persona->setNome(param($data, 'nome'))
+            ->setCognome(param($data, 'cognome'))
+            ->setNote(param($data, 'note'))
+            ->setNazionalita(param($data, 'nazionalita'));
+        $personaRepository->update($persona);
 
-        $autoreRepository = new AutoreRepository();
-        $autore = $autoreRepository->findById($id);
-
-        $autore->setNome($nome);
-        $autore->setCognome($cognome);
-        $autore->setNote($note);
-        $autore->setNazionalita($nazionalita);
-
-        $autoreRepository->update($autore);
-
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(200);
+        return json($response, ['id' => $persona->getId()]);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
-$app->addBodyParsingMiddleware();
-$app->post('/autore', function (Request $request, Slim\Http\Response $response) {
-
+$app->post('/autore', function (Request $request, Response $response) {
     try {
+        $data = (array) $request->getParsedBody();
+        $persona = (new Persona())
+            ->setNome(param($data, 'nome'))
+            ->setCognome(param($data, 'cognome'))
+            ->setNote(param($data, 'note', ''))
+            ->setNazionalita(param($data, 'nazionalita', ''));
 
-        $request_data = $request->getParsedBody();
-        $nome = $request_data['nome'];
-        $cognome = $request_data['cognome'];
-        $note = (isset($request_data['note']))  ? $request_data['note'] : "";
-        $nazionalita = (isset($request_data['nazionalita'])) ? $request_data['nazionalita'] : "";
-
-        $autore = new Autore();
-        $autore->setNome($nome);
-        $autore->setCognome($cognome);
-        $autore->setNote($note);
-        $autore->setNazionalita($nazionalita);
-
-        $autoreRepository = new AutoreRepository();
-        $idAutore = $autoreRepository->save($autore);
-
-        return $response->withHeader('Content-Type', 'application/json')
-            ->withJson('{"id" : ' . $idAutore . '}', 201);
+        return json($response, ['id' => (new PersonaRepository())->save($persona)], 201);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 
 $app->delete('/autore/{id}', function (Request $request, Response $response, $args) {
-
     try {
-        $id = $args['id'];
-
-        $autoreRepository = new AutoreRepository();
-        $autore = $autoreRepository->findById($id);
-
-        if ($autore) {
-            $autoreRepository->delete($autore);
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(200);
-        } else {
-            $response->getBody()->write('{"error":"Nessun autore trovato per l\'id specificato"}');
-            return $response
-                ->withHeader('Content-Type', 'application/json')
-                ->withStatus(404);
+        $personaRepository = new PersonaRepository();
+        $persona = $personaRepository->findById($args['id']);
+        if (!$persona) {
+            return json($response, ['error' => "Nessun autore trovato per l'id specificato"], 404);
         }
+        $personaRepository->delete($persona);
+
+        return json($response, ['id' => (int) $args['id']]);
     } catch (Exception $exception) {
-        $response->getBody()->write($exception->getMessage());
-        return $response
-            ->withHeader('Content-Type', 'application/json')
-            ->withStatus(500);
+        return error($response, $exception->getMessage(), 500);
     }
 });
 

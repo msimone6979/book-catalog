@@ -1,0 +1,67 @@
+{% set user_name = current_user ? current_user.nome ~ ' ' ~ current_user.cognome : '' %}
+<div class="col-md-3 left_col">
+   <div class="left_col scroll-view">
+      <div class="navbar nav_title" style="border: 0;">
+         <a href="{{ url('dashboard.php') }}" class="site_title"><i class="fa fa-book"></i> <span>Catalogo</span></a>
+      </div>
+      <div class="clearfix"></div>
+      <div class="profile clearfix">
+         <div class="profile_pic">
+            <img src="{{ current_user_foto }}" alt="" class="img-circle profile_img foto-utente">
+         </div>
+         <div class="profile_info">
+            <div>Benvenuto,</div>
+            <a href="{{ url('profilo/') }}" class="profile_link">{{ user_name }}</a>
+         </div>
+         <div class="clearfix"></div>
+      </div>
+      <br />
+      <div id="sidebar-menu" class="main_menu_side hidden-print main_menu">
+         {% set menu = [
+            {
+               'title': 'Libri',
+               'items': [
+                  {'url': 'libri/', 'icon': 'fa-book', 'label': 'Libri'},
+               ]
+            },
+            {
+               'title': 'Film',
+               'items': [
+                  {'url': 'film/', 'icon': 'fa-film', 'label': 'Film'},
+               ]
+            },
+            {
+               'title': 'Musica',
+               'items': [
+                  {'url': 'musica/', 'icon': 'fa-music', 'label': 'Album'},
+               ]
+            },
+            {
+               'title': 'Anagrafiche',
+               'items': [
+                  {'url': 'anagrafiche/persone.php', 'icon': 'fa-user', 'label': 'Persone'},
+                  {'url': 'anagrafiche/aziende.php', 'icon': 'fa-building', 'label': 'Aziende'},
+               ]
+            },
+            {
+               'title': 'Generale',
+               'items': [
+                  {'url': 'desideri/', 'icon': 'fa-shopping-cart', 'label': 'Lista dei desideri'},
+               ]
+            },
+         ] %}
+         {% for section in menu %}
+         <div class="menu_section">
+            <h3>{{ section.title }}</h3>
+            <ul class="nav side-menu">
+               {% for item in section.items %}
+               <li{% if item.url == current_page %} class="active"{% endif %}>
+                  <a href="{{ url(item.url) }}"><i class="fa {{ item.icon }}"></i> {{ item.label }}</a>
+               </li>
+               {% endfor %}
+            </ul>
+         </div>
+         {% endfor %}
+      </div>
+   </div>
+</div>

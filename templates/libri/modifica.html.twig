@@ -1,0 +1,16 @@
+{% extends 'articolo/modifica.html.twig' %}
+{% import 'articolo/_campi.html.twig' as campi %}
+
+{% set nome_completato = 'letto' %}
+{% set etichetta_completato = 'Letto' %}
+
+{% block campi_specifici %}
+{{ campi.testo('pagine', 'Pagine', valori.pagine|default(''), 'number', 'min="1" max="32767"') }}
+{{ campi.spunta('formatoCartaceo', 'Cartaceo', valori.formatoCartaceo|default(false)) }}
+{{ campi.spunta('formatoEbook', 'eBook', valori.formatoEbook|default(false)) }}
+{% endblock %}
+
+{% block persone %}
+{{ campi.scelta('idAutori', 'Autori', persone, valori.idAutori|default([]), true, '-', 'persona') }}
+{{ campi.scelta('idCasaEditrice', 'Casa editrice', aziende, valori.idCasaEditrice|default(''), false, '-', 'azienda') }}
+{% endblock %}

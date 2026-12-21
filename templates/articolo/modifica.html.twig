@@ -1,0 +1,145 @@
+{#
+ # Generic edit page of an article: common fields, plus the blocks
+ # "persone" and "campi_specifici" filled by each module.
+ #
+ # action      "new" or "edit"
+ # valori      current values of the fields
+ # errore      validation error to show, if any
+ # url_esistente  page of the other article with the same title, if any
+ # url_aggiungi, campi_persona, campi_azienda
+ #             quick-add popups of people and companies (see _campi.scelta)
+ #}
+{% extends 'layout/base.html.twig' %}
+{% import 'articolo/_campi.html.twig' as campi %}
+
+{% block title %}{{ titolo }}{% endblock %}
+
+{% block content %}
+{% include 'partials/_messaggio.html.twig' %}
+
+<ol class="breadcrumb">
+   <li class="breadcrumb-item"><a href="{{ pagina }}">Elenco</a></li>
+   {% if id %}<li class="breadcrumb-item"><a href="{{ scheda }}?id={{ id }}">{{ valori.titolo }}</a></li>{% endif %}
+   <li class="breadcrumb-item active">{{ titolo }}</li>
+</ol>
+
+{% if errore %}
+<div class="alert alert-danger" role="alert">{{ errore }}{% if url_esistente %}. <a href="{{ url_esistente }}" class="alert-link">Apri quello esistente</a>, da lì puoi aggiungerlo ai tuoi desideri{% endif %}</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="form-horizontal form-label-left"
+      action="{{ scheda }}?action={{ action }}{% if id %}&amp;id={{ id }}{% endif %}">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+   <div class="row">
+      <div class="col-md-6 col-sm-12">
+         <div class="x_panel">
+            <div class="x_title"><h2>Dati generali</h2><div class="clearfix"></div></div>
+            <div class="x_content">
+               {{ campi.testo('titolo', 'Titolo *', valori.titolo|default(''), 'text', 'required maxlength="255"') }}
+               {{ campi.testo('sottotitolo', 'Sottotitolo', valori.sottotitolo|default('')) }}
+               {{ campi.testo('genere', 'Genere', valori.genere|default('')) }}
+               {{ campi.testo('anno', 'Anno', valori.anno|default(''), 'number', 'min="1800" max="2100"') }}
+               {{ campi.testo('lingua', 'Lingua', valori.lingua|default('')) }}
+               {{ campi.testo('prezzo', 'Prezzo (€)', valori.prezzo|default(''), 'number', 'min="0" step="0.01"') }}
+               {% block campi_specifici %}{% endblock %}
+               <div class="form-group">
+                  <label class="control-label col-md-3 col-sm-3" for="descrizione">Descrizione</label>
+                  <div class="col-md-7 col-sm-9">
+                     <textarea id="descrizione" name="descrizione" rows="5" class="form-control">{{ valori.descrizione|default('') }}</textarea>
+                  </div>
+               </div>
+               {{ campi.spunta(nome_completato|default('completato'), etichetta_completato|default('Completato'), valori[nome_completato|default('completato')]|default(false)) }}
+               {% if action == 'new' %}
+               {{ campi.spunta('isWish', 'Da comprare: aggiungi alla mia lista dei desideri', valori.isWish|default(false)) }}
+               {% endif %}
+            </div>
+         </div>
+      </div>
+
+      <div class="col-md-6 col-sm-12">
+         <div class="x_panel">
+            <div class="x_title"><h2>Persone e aziende</h2><div class="clearfix"></div></div>
+            <div class="x_content">
+               {% block persone %}{% endblock %}
+            </div>
+         </div>
+
+         <div class="x_panel">
+            <div class="x_title"><h2>Copertina</h2><div class="clearfix"></div></div>
+            <div class="x_content">
+               {% if url_immagine %}
+               <p><img src="{{ url_immagine }}" alt="" class="immagine-small img-thumbnail"></p>
+               <input type="hidden" name="immagine" value="{{ valori.immagine }}">
+               {{ campi.spunta('rimuovi_immagine', "Rimuovi l'immagine", false) }}
+               {% endif %}
+               <div class="form-group">
+                  <label class="control-label col-md-3 col-sm-3" for="file_immagine">{{ url_immagine ? 'Sostituisci' : 'Carica' }}</label>
+                  <div class="col-md-7 col-sm-9">
+                     <input type="file" id="file_immagine" name="file_immagine" accept="image/jpeg,image/png,image/gif,image/webp">
+                  </div>
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="form-group">
+      <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Salva</button>
+      <a href="{{ id ? scheda ~ '?id=' ~ id : pagina }}" class="btn btn-default">Annulla</a>
+   </div>
+</form>
+
+{# Outside the article form: HTML forms cannot be nested #}
+{% include 'anagrafica/_modale.html.twig' with {tipo: 'persona', titolo: 'Nuova persona', campi: campi_persona} %}
+{% include 'anagrafica/_modale.html.twig' with {tipo: 'azienda', titolo: 'Nuova azienda', campi: campi_azienda} %}
+{% endblock %}
+
+{% block javascripts %}
+<script>
+// Quick add of a person or company: the popup remembers which select opened
+// it, saves the entry, adds it to every select of that kind and selects it in
+// the one that opened the popup.
+document.querySelectorAll('.nuova-voce').forEach(function (link) {
+   link.addEventListener('click', function () {
+      document.getElementById('modale-' + link.dataset.tipo).dataset.select = link.dataset.select;
+   });
+});
+
+document.querySelectorAll('.modale-anagrafica form').forEach(function (form) {
+   form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var modale = form.closest('.modale-anagrafica');
+      var errore = form.querySelector('.errore-modale');
+
+      fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}, credentials: 'same-origin'})
+         .then(function (risposta) {
+            return risposta.json()
+               .catch(function () { return {errore: 'Sessione scaduta: ricarica la pagina.'}; })
+               .then(function (dati) { return {ok: risposta.ok, dati: dati}; });
+         })
+         .then(function (esito) {
+            if (!esito.ok) {
+               errore.textContent = esito.dati.errore || 'Salvataggio non riuscito';
+               errore.hidden = false;
+               return;
+            }
+            document.querySelectorAll('select[data-anagrafica="' + modale.dataset.tipo + '"]').forEach(function (select) {
+               var opzione = new Option(esito.dati.testo, esito.dati.id);
+               select.add(opzione);
+               if (select.id === modale.dataset.select) {
+                  opzione.selected = true;
+               }
+            });
+            form.reset();
+            errore.hidden = true;
+            $(modale).modal('hide');
+         })
+         .catch(function () {
+            errore.textContent = 'Errore di rete: riprova.';
+            errore.hidden = false;
+         });
+   });
+});
+</script>
+{% endblock %}

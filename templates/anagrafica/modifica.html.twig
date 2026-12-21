@@ -1,0 +1,55 @@
+{#
+ # Edit page of a registry entry (person, company).
+ #
+ # campi    [{nome, etichetta, tipo?, attributi?}]: tipo is text (default), url or textarea
+ # valori   current values of the fields
+ #}
+{% extends 'layout/base.html.twig' %}
+{% import 'articolo/_campi.html.twig' as form %}
+
+{% block title %}{{ titolo }}{% endblock %}
+
+{% block content %}
+{% include 'partials/_messaggio.html.twig' %}
+
+<ol class="breadcrumb">
+   <li class="breadcrumb-item"><a href="{{ pagina }}">{{ elenco_titolo }}</a></li>
+   {% if id %}<li class="breadcrumb-item"><a href="{{ scheda }}?id={{ id }}">{{ titolo_voce }}</a></li>{% endif %}
+   <li class="breadcrumb-item active">{{ titolo }}</li>
+</ol>
+
+{% if errore %}
+<div class="alert alert-danger" role="alert">{{ errore }}</div>
+{% endif %}
+
+<form method="post" class="form-horizontal form-label-left"
+      action="{{ scheda }}?action={{ action }}{% if id %}&amp;id={{ id }}{% endif %}">
+   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+   <div class="row">
+      <div class="col-md-8 col-sm-12">
+         <div class="x_panel">
+            <div class="x_content">
+               {% for campo in campi %}
+               {% if campo.tipo|default('text') == 'textarea' %}
+               <div class="form-group">
+                  <label class="control-label col-md-3 col-sm-3" for="{{ campo.nome }}">{{ campo.etichetta }}</label>
+                  <div class="col-md-7 col-sm-9">
+                     <textarea id="{{ campo.nome }}" name="{{ campo.nome }}" rows="5" class="form-control">{{ valori[campo.nome]|default('') }}</textarea>
+                  </div>
+               </div>
+               {% else %}
+               {{ form.testo(campo.nome, campo.etichetta, valori[campo.nome]|default(''), campo.tipo|default('text'), campo.attributi|default('')) }}
+               {% endif %}
+               {% endfor %}
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <div class="form-group">
+      <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Salva</button>
+      <a href="{{ id ? scheda ~ '?id=' ~ id : pagina }}" class="btn btn-default">Annulla</a>
+   </div>
+</form>
+{% endblock %}
