@@ -1,8 +1,9 @@
 {#
- # Profile of the logged in user: summary, personal data and password.
+ # Profile of the logged in user: photo, personal data and password.
  #
  # valori   nome, cognome, username shown in the form
- # errori   {dati?, password?}: error of the form just sent
+ # errori   {dati?, password?, foto?}: error of the form just sent
+ # ha_foto  whether the user has uploaded a photo
  # desideri number of articles in the wish list
  #}
 {% extends 'layout/base.html.twig' %}
@@ -17,11 +18,28 @@
    <div class="col-md-4 col-sm-12 col-xs-12">
       <div class="x_panel">
          <div class="x_content text-center">
-            <img src="{{ url('images/img.jpg') }}" alt="" class="img-circle" style="width: 120px">
+            <img src="{{ current_user_foto }}" alt="" class="img-circle foto-utente" style="width: 120px">
             <h3>{{ current_user.nome }} {{ current_user.cognome }}</h3>
             <p class="text-muted"><i class="fa fa-user"></i> {{ current_user.username }}</p>
             <p><a href="{{ url('desideri/') }}"><i class="fa fa-heart"></i> {{ desideri }} {{ desideri == 1 ? 'articolo' : 'articoli' }} nella lista dei desideri</a></p>
             {% if aggiornato %}<p class="text-muted"><small>Ultima modifica al profilo: {{ aggiornato|date('d/m/Y H:i') }}</small></p>{% endif %}
+
+            <hr>
+            {% if errori.foto is defined %}<div class="alert alert-danger" role="alert">{{ errori.foto }}</div>{% endif %}
+            <form method="post" enctype="multipart/form-data" action="{{ pagina }}?action=foto">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+               <div class="form-group">
+                  <label for="file_foto">Foto personale</label>
+                  <input type="file" id="file_foto" name="file_foto" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" required>
+               </div>
+               <button type="submit" class="btn btn-success"><i class="fa fa-camera"></i> Carica foto</button>
+               {% if ha_foto %}<button type="submit" form="rimuovi-foto" class="btn btn-default"><i class="fa fa-trash"></i> Rimuovi</button>{% endif %}
+            </form>
+            {% if ha_foto %}
+            <form method="post" id="rimuovi-foto" action="{{ pagina }}?action=rimuovi_foto" onsubmit="return confirm('Rimuovere la foto personale?');">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            </form>
+            {% endif %}
          </div>
       </div>
    </div>

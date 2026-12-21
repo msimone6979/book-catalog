@@ -28,6 +28,10 @@ class Utente
     #[ORM\Column(type: 'smallint', options: ['default' => '0'])]
     private $livello;
 
+    /** Name of the file in upload/profili/ */
+    #[ORM\Column(type: 'string', nullable: true)]
+    private ?string $foto = null;
+
     #[ORM\Column(type: 'datetime', nullable: true)]
     private $dataPrimoAccesso;
 
@@ -176,6 +180,18 @@ class Utente
     public function setLivello($livello)
     {
         $this->livello = $livello;
+
+        return $this;
+    }
+
+    public function getFoto(): ?string
+    {
+        return $this->foto;
+    }
+
+    public function setFoto(?string $foto): self
+    {
+        $this->foto = $foto;
 
         return $this;
     }

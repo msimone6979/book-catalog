@@ -1,10 +1,5 @@
 <?php
-session_start();
-require_once 'inc/inc.func.php';
-require_once 'vendor/autoload.php';
 
-use App\View\ViewFactory;
+require_once __DIR__ . '/inc/inc.pagina.php';
 
-isUserAuthenticated();
-
-echo ViewFactory::render('dashboard.html.twig');
+echo \App\View\ViewFactory::render('dashboard.html.twig');

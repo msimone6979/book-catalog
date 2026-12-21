@@ -100,6 +100,21 @@ final class ProfiloTest extends TestCase
         ];
     }
 
+    public function testChangingThePhotoReturnsThePreviousOne(): void
+    {
+        $this->assertNull($this->profilo->cambiaFoto($this->anna, 'prima.jpg'));
+        $this->assertSame('prima.jpg', $this->profilo->cambiaFoto($this->anna, 'seconda.jpg'));
+        $this->assertSame('seconda.jpg', $this->salvata()->getFoto());
+    }
+
+    public function testThePhotoCanBeRemoved(): void
+    {
+        $this->profilo->cambiaFoto($this->anna, 'prima.jpg');
+
+        $this->assertSame('prima.jpg', $this->profilo->cambiaFoto($this->anna, null));
+        $this->assertNull($this->salvata()->getFoto());
+    }
+
     public function testChangesThePassword(): void
     {
         $this->profilo->cambiaPassword($this->anna, 'password', 'nuova-password', 'nuova-password');

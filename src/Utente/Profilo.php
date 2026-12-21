@@ -7,7 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use entities\Utente;
 
 /**
- * Changes a user makes to their own account: personal data and password.
+ * Changes a user makes to their own account: personal data, password and photo.
  *
  * Everything is checked before touching the entity, so a refused change
  * leaves it as it was.
@@ -78,6 +78,19 @@ final class Profilo
 
         $utente->setPassword($nuova)->setDataUltimoAggiornamento(new \DateTime());
         $this->em->flush();
+    }
+
+    /**
+     * @param string|null $foto name of the saved file, null to remove the photo
+     * @return string|null name of the previous file, no longer used
+     */
+    public function cambiaFoto(Utente $utente, ?string $foto): ?string
+    {
+        $precedente = $utente->getFoto();
+        $utente->setFoto($foto)->setDataUltimoAggiornamento(new \DateTime());
+        $this->em->flush();
+
+        return $precedente;
     }
 
     private static function usernameOccupato(): \InvalidArgumentException

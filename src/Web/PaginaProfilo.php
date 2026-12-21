@@ -9,10 +9,10 @@ use App\View\ViewFactory;
 use entities\Utente;
 
 /**
- * Profile page of the logged in user (profilo/): personal data and password.
+ * Profile page of the logged in user (profilo/): personal data, password and photo.
  *
- * The two forms are saved with a POST to the same page, with ?action=dati or
- * ?action=password. The user is always the one in the session, never an id
+ * The forms are saved with a POST to the same page, with ?action=dati,
+ * password, foto or rimuovi_foto. The user is always the one in the session, never an id
  * from the request.
  */
 final class PaginaProfilo
@@ -62,6 +62,20 @@ final class PaginaProfilo
                     Pagine::messaggio('Password cambiata');
                     Pagine::redirect($pagina);
                 }
+                if ($action === 'foto') {
+                    $foto = (new ImageUpload(self::cartellaFoto(), MAX_FILE_MB * 1000000))->save($_FILES['file_foto'] ?? null);
+                    if ($foto === null) {
+                        throw new \InvalidArgumentException('Scegli la foto da caricare');
+                    }
+                    self::sostituisciFoto($profilo, $utente, $foto);
+                    Pagine::messaggio('Foto aggiornata');
+                    Pagine::redirect($pagina);
+                }
+                if ($action === 'rimuovi_foto') {
+                    self::sostituisciFoto($profilo, $utente, null);
+                    Pagine::messaggio('Foto rimossa');
+                    Pagine::redirect($pagina);
+                }
             } catch (\InvalidArgumentException $exception) {
                 // The form is shown again, with the data just sent but never the passwords
                 $errori[$action] = $exception->getMessage();
@@ -72,12 +86,29 @@ final class PaginaProfilo
             'pagina' => $pagina,
             'valori' => $valori,
             'errori' => $errori,
+            'ha_foto' => $utente->getFoto() !== null,
             'password_min' => Profilo::PASSWORD_MIN,
             'desideri' => count((new ListaDesideri($em))->idArticoli(UtenteCorrente::id())),
             'aggiornato' => $utente->getDataUltimoAggiornamento(),
             'csrf_token' => Csrf::token(),
             'messaggio' => Pagine::prendiMessaggio(),
         ]);
+    }
+
+    private static function sostituisciFoto(Profilo $profilo, Utente $utente, ?string $foto): void
+    {
+        $precedente = $profilo->cambiaFoto($utente, $foto);
+        UtenteCorrente::imposta($utente);
+
+        $file = self::cartellaFoto() . '/' . basename((string) $precedente);
+        if ($precedente !== null && is_file($file)) {
+            unlink($file);
+        }
+    }
+
+    private static function cartellaFoto(): string
+    {
+        return IMG_PATH_ROOT . '/profili';
     }
 
     /**

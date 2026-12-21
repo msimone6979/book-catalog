@@ -19,6 +19,7 @@ final class UtenteCorrente
             'cognome' => $utente->getCognome(),
             'username' => $utente->getUsername(),
             'id' => $utente->getId(),
+            'foto' => $utente->getFoto(),
         ];
     }
 

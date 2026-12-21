@@ -35,9 +35,9 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `anagrafiche/` | Persone e aziende condivise dai moduli: `persone.php`/`persona.php`, `aziende.php`/`azienda.php`, e `aggiungi.php` per i popup di creazione rapida nei form degli articoli |
 | `src/Anagrafica/` | `PersonaAnagrafica` e `AziendaAnagrafica`: campi, filtri e salvataggio delle anagrafiche, usate da `App\Web\PaginaAnagrafica` |
 | `src/Modulo/` | Una classe per modulo (`VolumeModulo`, `FilmModulo`, `AlbumModulo`): filtri, colonne, campi della scheda, caricamento e salvataggio |
-| `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `PaginaAnagrafica`, `PaginaDesideri`, `ImageUpload` (copertine caricate dai form), `Url` (indirizzi dalla radice dell'app) |
+| `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `PaginaAnagrafica`, `PaginaDesideri`, `ImageUpload` (copertine e foto caricate dai form), `Url` (indirizzi dalla radice dell'app) |
 | `desideri/` | Lista dei desideri dell'utente collegato, per tutti i moduli (`App\Web\PaginaDesideri`) |
-| `profilo/` | Profilo dell'utente collegato: dati personali e cambio password (`App\Web\PaginaProfilo`) |
+| `profilo/` | Profilo dell'utente collegato: dati personali, cambio password e foto, salvata in `upload/profili/` (`App\Web\PaginaProfilo`) |
 | `src/Utente/` | `Profilo`: controlli e salvataggio delle modifiche al proprio account |
 | `src/Desideri/` | `ListaDesideri`: liste dei desideri per utente, usata da pagine e API |
 | `*.php` nella radice | Login, logout, dashboard e script da riga di comando (dati di prova, utenti) |
