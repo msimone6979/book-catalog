@@ -32,3 +32,6 @@ info.php
 
 # Twig cache
 /data/cache/
+
+# Claude Code local settings
+.claude/settings.local.json
