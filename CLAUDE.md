@@ -29,7 +29,7 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `public/index.php` | App Slim con tutte le route API |
 | `templates/` | Template Twig; il layout comune è `layout/base.html.twig` |
 | `migrations/` | Migrazioni Doctrine (namespace `Migrations\`) |
-| `tests/` | Test PHPUnit |
+| `tests/` | Test PHPUnit; in `tests/e2e/` quelli end-to-end con Playwright (config in `playwright.config.js`) |
 | `bin/console` | Console unica Doctrine ORM + Migrations |
 | `libri/`, `film/`, `musica/` | Pagine dei moduli: `index.php` (elenco) e `scheda.php` (scheda, nuovo, modifica), di poche righe |
 | `anagrafiche/` | Persone e aziende condivise dai moduli: `persone.php`/`persona.php`, `aziende.php`/`azienda.php`, e `aggiungi.php` per i popup di creazione rapida nei form degli articoli |
@@ -70,12 +70,20 @@ php create-utente.php && php fill-database.php   # dati di prova (msimone e ospi
 ./vendor/bin/phpunit                        # tutti i test (config in phpunit.xml)
 ./vendor/bin/phpunit --testsuite unit       # solo i test senza database
 ./vendor/bin/phpunit --testsuite database   # test dei repository (serve il DB)
+npm ci && npx playwright install chromium   # solo la prima volta, per i test e2e
+npm run test:e2e                            # test delle pagine nel browser (avvia da solo il server PHP)
 ./vendor/bin/phpstan analyse                # analisi statica (livello 5, config in phpstan.neon.dist)
 php -S 127.0.0.1:8000                       # server di sviluppo
 ```
 
 I test usano il database configurato in `inc/inc.conf.php`: ogni test apre una
 transazione e la annulla alla fine, quindi non deve lasciare dati.
+
+I test e2e usano lo stesso database, ma i loro dati si salvano davvero: ogni test
+crea i propri utenti (`e2e-...`) e articoli, persone e aziende (`[e2e] ...`, con
+`unico()` di `tests/e2e/support.js`), cancellati prima e dopo la suite da
+`tests/e2e/dati.php`. Non usare questi prefissi per dati veri, e non far
+dipendere i test dai dati di prova o dagli utenti di sviluppo.
 
 ## Workflow Git
 
@@ -86,7 +94,9 @@ transazione e la annulla alla fine, quindi non deve lasciare dati.
 - GitHub Actions (`.github/workflows/tests.yml`) esegue su ogni PR e push su
   `develop`/`master` le suite `unit` e `database` con PHP 8.2 e MariaDB 11,
   dopo `migrations:migrate`, `orm:validate-schema` e i dati di prova, e
-  PHPStan livello 5 in un job separato.
+  PHPStan livello 5 e i test e2e (Playwright, Chromium) in due job separati. Se
+  gli e2e falliscono, report, screenshot e trace sono nell'artifact
+  `playwright-report`.
 - Push e PR solo quando Matteo lo chiede. Il merge lo fa sempre Matteo.
 - Nella descrizione della PR: cosa cambia, come è stato testato, e i passi da
   fare sul Mac dopo il pull (`composer dump-autoload`, `migrations:migrate`...).
