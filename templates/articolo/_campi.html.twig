@@ -1,25 +1,33 @@
 {# Form fields shared by the edit pages of the catalog modules #}
 
 {% macro testo(nome, etichetta, valore, tipo = 'text', attributi = '') %}
+{# attributi: fixed HTML attributes written in the code, never user data #}
 <div class="form-group">
    <label class="control-label col-md-3 col-sm-3" for="{{ nome }}">{{ etichetta }}</label>
    <div class="col-md-7 col-sm-9">
-      <input type="{{ tipo }}" id="{{ nome }}" name="{{ nome }}" value="{{ valore }}" class="form-control" {{ attributi }}>
+      <input type="{{ tipo }}" id="{{ nome }}" name="{{ nome }}" value="{{ valore }}" class="form-control" {{ attributi|raw }}>
    </div>
 </div>
 {% endmacro %}
 
-{% macro scelta(nome, etichetta, opzioni, valore, multipla = false, vuota = '-') %}
+{#
+ # nuova: 'persona' or 'azienda' to add a link that opens the quick-add popup
+ # (articolo/modifica.html.twig), whose new entry is selected here
+ #}
+{% macro scelta(nome, etichetta, opzioni, valore, multipla = false, vuota = '-', nuova = null) %}
 <div class="form-group">
    <label class="control-label col-md-3 col-sm-3" for="{{ nome }}">{{ etichetta }}</label>
    <div class="col-md-7 col-sm-9">
-      <select id="{{ nome }}" name="{{ nome }}{{ multipla ? '[]' }}" class="form-control"{% if multipla %} multiple size="6"{% endif %}>
+      <select id="{{ nome }}" name="{{ nome }}{{ multipla ? '[]' }}" class="form-control"{% if multipla %} multiple size="6"{% endif %}{% if nuova %} data-anagrafica="{{ nuova }}"{% endif %}>
          {% if not multipla %}<option value="">{{ vuota }}</option>{% endif %}
          {% for chiave, testo in opzioni %}
          <option value="{{ chiave }}"{% if (multipla and chiave in valore|default([])) or (not multipla and chiave ~ '' == valore ~ '') %} selected{% endif %}>{{ testo }}</option>
          {% endfor %}
       </select>
       {% if multipla %}<small class="text-muted">Ctrl/Cmd + clic per selezionare più persone</small>{% endif %}
+      {% if nuova %}
+      <a href="#" class="nuova-voce pull-right" data-toggle="modal" data-target="#modale-{{ nuova }}" data-tipo="{{ nuova }}" data-select="{{ nome }}"><i class="fa fa-plus"></i> {{ nuova == 'persona' ? 'Nuova persona' : 'Nuova azienda' }}</a>
+      {% endif %}
    </div>
 </div>
 {% endmacro %}

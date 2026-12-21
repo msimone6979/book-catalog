@@ -5,6 +5,8 @@
  # action      "new" or "edit"
  # valori      current values of the fields
  # errore      validation error to show, if any
+ # url_aggiungi, campi_persona, campi_azienda
+ #             quick-add popups of people and companies (see _campi.scelta)
  #}
 {% extends 'layout/base.html.twig' %}
 {% import 'articolo/_campi.html.twig' as campi %}
@@ -84,4 +86,57 @@
       <a href="{{ id ? scheda ~ '?id=' ~ id : pagina }}" class="btn btn-default">Annulla</a>
    </div>
 </form>
+
+{# Outside the article form: HTML forms cannot be nested #}
+{% include 'anagrafica/_modale.html.twig' with {tipo: 'persona', titolo: 'Nuova persona', campi: campi_persona} %}
+{% include 'anagrafica/_modale.html.twig' with {tipo: 'azienda', titolo: 'Nuova azienda', campi: campi_azienda} %}
+{% endblock %}
+
+{% block javascripts %}
+<script>
+// Quick add of a person or company: the popup remembers which select opened
+// it, saves the entry, adds it to every select of that kind and selects it in
+// the one that opened the popup.
+document.querySelectorAll('.nuova-voce').forEach(function (link) {
+   link.addEventListener('click', function () {
+      document.getElementById('modale-' + link.dataset.tipo).dataset.select = link.dataset.select;
+   });
+});
+
+document.querySelectorAll('.modale-anagrafica form').forEach(function (form) {
+   form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var modale = form.closest('.modale-anagrafica');
+      var errore = form.querySelector('.errore-modale');
+
+      fetch(form.action, {method: 'POST', body: new FormData(form), headers: {'Accept': 'application/json'}, credentials: 'same-origin'})
+         .then(function (risposta) {
+            return risposta.json()
+               .catch(function () { return {errore: 'Sessione scaduta: ricarica la pagina.'}; })
+               .then(function (dati) { return {ok: risposta.ok, dati: dati}; });
+         })
+         .then(function (esito) {
+            if (!esito.ok) {
+               errore.textContent = esito.dati.errore || 'Salvataggio non riuscito';
+               errore.hidden = false;
+               return;
+            }
+            document.querySelectorAll('select[data-anagrafica="' + modale.dataset.tipo + '"]').forEach(function (select) {
+               var opzione = new Option(esito.dati.testo, esito.dati.id);
+               select.add(opzione);
+               if (select.id === modale.dataset.select) {
+                  opzione.selected = true;
+               }
+            });
+            form.reset();
+            errore.hidden = true;
+            $(modale).modal('hide');
+         })
+         .catch(function () {
+            errore.textContent = 'Errore di rete: riprova.';
+            errore.hidden = false;
+         });
+   });
+});
+</script>
 {% endblock %}
