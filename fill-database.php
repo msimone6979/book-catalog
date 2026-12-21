@@ -12,6 +12,7 @@ if (PHP_SAPI !== 'cli') {
 require_once __DIR__ . '/bootstrap.php';
 
 use entities\Azienda;
+use entities\Film;
 use entities\Persona;
 use entities\RuoloPersona;
 use entities\Volume;
@@ -71,3 +72,27 @@ for ($i = 0; $i < $n; $i++) {
 }
 $entity_manager->flush();
 echo "Generati $n volumi\n";
+
+// Film
+$n = rand(10, 30);
+for ($i = 0; $i < $n; $i++) {
+    $film = (new Film())
+        ->setTitolo(rtrim($faker->unique()->sentence(3), '.'))
+        ->setDescrizione($faker->paragraph(3, true))
+        ->setGenere($faker->randomElement(['Drammatico', 'Commedia', 'Thriller', 'Fantascienza', 'Animazione', 'Documentario']))
+        ->setPrezzo($faker->randomFloat(2, 5, 30))
+        ->setAnno($faker->numberBetween(1940, 2026))
+        ->setDurata($faker->numberBetween(75, 200))
+        ->setLingua($faker->randomElement(['Italiano', 'Inglese', 'Francese']))
+        ->setPaese($faker->country)
+        ->setSupporto($faker->randomElement(Film::SUPPORTI))
+        ->setVisto($faker->boolean)
+        ->setIsWish($faker->boolean(20))
+        ->setCasaProduzione($faker->randomElement($aziende))
+        ->setRegisti([$faker->randomElement($persone)])
+        ->setAttori($faker->randomElements($persone, min(count($persone), $faker->numberBetween(2, 4))));
+
+    $entity_manager->persist($film);
+}
+$entity_manager->flush();
+echo "Generati $n film\n";
