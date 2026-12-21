@@ -1,0 +1,62 @@
+# PHPStan configuration. Extensions (Doctrine, PHPUnit) are loaded by
+# phpstan/extension-installer. Errors that already existed when PHPStan was
+# introduced are listed in phpstan-baseline.neon: fix them over time and
+# regenerate the baseline, never add new code to it.
+includes:
+    - phpstan-baseline.neon
+
+parameters:
+    level: 5
+    phpVersion: 80200
+
+    paths:
+        - src
+        - entities
+        - repository
+        - public
+        - migrations
+        - tests
+        - bin
+        - bin/console
+        - inc
+        - bootstrap.php
+        - migrations.php
+        - authenticate.php
+        - album.php
+        - album_item.php
+        - autori.php
+        - autori-item.php
+        - casa-editrice.php
+        - casa-editrice-item.php
+        - create-utente.php
+        - dashboard.php
+        - film.php
+        - film_item.php
+        - fill-database.php
+        - index.php
+        - login.php
+        - logout.php
+        - upload-image.php
+        - volumi.php
+        - volumi_item.php
+        - volumi_show.php
+        - wish.php
+
+    excludePaths:
+        # Local configuration, not versioned (copied from inc.conf-sample.php)
+        - inc/inc.conf.php (?)
+
+    ignoreErrors:
+        # inc/inc.conf.php is local and not versioned: it exists on a developer
+        # machine but not in a fresh checkout, so the result must not depend on it.
+        -
+            message: '#inc/inc\.conf\.php#'
+            identifiers:
+                - includeOnce.fileNotFound
+                - requireOnce.fileNotFound
+            reportUnmatched: false
+
+    doctrine:
+        objectManagerLoader: tests/phpstan/object-manager.php
+
+    tmpDir: var/phpstan

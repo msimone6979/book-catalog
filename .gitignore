@@ -38,3 +38,6 @@ info.php
 
 # PHPUnit
 .phpunit.result.cache
+
+# PHPStan cache
+/var/
