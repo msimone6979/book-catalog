@@ -117,10 +117,10 @@ final class ProfiloTest extends TestCase
 
     public function testChangesThePassword(): void
     {
-        $this->profilo->cambiaPassword($this->anna, 'password', 'nuova-password', 'nuova-password');
+        $this->profilo->cambiaPassword($this->anna, 'password', 'Verde-Luna-48', 'Verde-Luna-48');
 
         $anna = $this->salvata();
-        $this->assertTrue($anna->verifyPassword('nuova-password'));
+        $this->assertTrue($anna->verifyPassword('Verde-Luna-48'));
         $this->assertFalse($anna->verifyPassword('password'));
     }
 
@@ -143,10 +143,12 @@ final class ProfiloTest extends TestCase
     public function passwordNonValide(): array
     {
         return [
-            'wrong current password' => ['sbagliata', 'nuova-password', 'nuova-password', 'attuale non è corretta'],
+            'wrong current password' => ['sbagliata', 'Verde-Luna-48', 'Verde-Luna-48', 'attuale non è corretta'],
             'too short' => ['password', 'corta', 'corta', 'almeno 8'],
             'too long' => ['password', str_repeat('a', 73), str_repeat('a', 73), 'troppo lunga'],
-            'confirmation differs' => ['password', 'nuova-password', 'altra-password', 'non coincidono'],
+            'weak' => ['password', 'password123!', 'password123!', 'troppo debole'],
+            'made of the own username' => ['password', 'Test-Anna-26', 'Test-Anna-26', 'troppo debole'],
+            'confirmation differs' => ['password', 'Verde-Luna-48', 'Verde-Luna-49', 'non coincidono'],
         ];
     }
 }

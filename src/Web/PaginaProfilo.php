@@ -5,6 +5,7 @@ namespace App\Web;
 use App\Database\Database;
 use App\Desideri\ListaDesideri;
 use App\Utente\Profilo;
+use App\Utente\RobustezzaPassword;
 use App\View\ViewFactory;
 use entities\Utente;
 
@@ -88,6 +89,7 @@ final class PaginaProfilo
             'errori' => $errori,
             'ha_foto' => $utente->getFoto() !== null,
             'password_min' => Profilo::PASSWORD_MIN,
+            'parole_prevedibili' => RobustezzaPassword::prevedibili($utente),
             'desideri' => count((new ListaDesideri($em))->idArticoli(UtenteCorrente::id())),
             'aggiornato' => $utente->getDataUltimoAggiornamento(),
             'csrf_token' => Csrf::token(),
