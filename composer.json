@@ -13,7 +13,9 @@
         "jms/serializer": "^3.12",
         "symfony/cache": "^5.3",
         "slim/http": "^1.2",
-        "doctrine/annotations": "^1.0"
+        "doctrine/annotations": "^1.0",
+        "doctrine/migrations": "^3.10",
+        "slim/twig-view": "^3.4"
     },
     "autoload": {
         "psr-4": {
