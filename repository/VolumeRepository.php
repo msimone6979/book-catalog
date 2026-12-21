@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/../bootstrap.php';
+require_once __DIR__ . '/../bootstrap.php';
 require_once __DIR__ . '/../entities/Volume.php';
 require_once __DIR__ . '/../entities/Autore.php';
 require_once __DIR__ . '/../entities/CasaEditrice.php';
@@ -88,7 +88,7 @@ class VolumeRepository
         $this->em->flush();
     }
 
-    function delete($volume)
+    function delete(Volume $volume)
     {
         $this->em->remove($volume);
         $this->em->flush();
@@ -115,7 +115,7 @@ class VolumeRepository
         $this->em->flush();
     }
 
-    function save($volume)
+    function save(Volume $volume)
     {
         try {
             $this->em->persist($volume);
