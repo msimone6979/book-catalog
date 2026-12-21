@@ -30,10 +30,17 @@
     "config": {
         "platform": {
             "php": "8.2.4"
+        },
+        "allow-plugins": {
+            "phpstan/extension-installer": true
         }
     },
     "require-dev": {
         "phpunit/phpunit": "^9",
-        "fakerphp/faker": "^1.24"
+        "fakerphp/faker": "^1.24",
+        "phpstan/phpstan": "^2",
+        "phpstan/phpstan-doctrine": "^2",
+        "phpstan/phpstan-phpunit": "^2",
+        "phpstan/extension-installer": "^1"
     }
 }

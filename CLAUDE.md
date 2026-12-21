@@ -57,6 +57,7 @@ php fill-database.php && php create-utente.php   # dati di prova (msimone / pass
 ./vendor/bin/phpunit                        # tutti i test (config in phpunit.xml)
 ./vendor/bin/phpunit --testsuite unit       # solo i test senza database
 ./vendor/bin/phpunit --testsuite database   # test dei repository (serve il DB)
+./vendor/bin/phpstan analyse                # analisi statica (livello 5, config in phpstan.neon.dist)
 php -S 127.0.0.1:8000                       # server di sviluppo
 ```
 
@@ -71,7 +72,8 @@ transazione e la annulla alla fine, quindi non deve lasciare dati.
 - Commit in Conventional Commits, piccoli e separati per argomento.
 - GitHub Actions (`.github/workflows/tests.yml`) esegue su ogni PR e push su
   `develop`/`master` le suite `unit` e `database` con PHP 8.2 e MariaDB 11,
-  dopo `migrations:migrate`, `orm:validate-schema` e i dati di prova.
+  dopo `migrations:migrate`, `orm:validate-schema` e i dati di prova, e
+  PHPStan livello 5 in un job separato.
 - Push e PR solo quando Matteo lo chiede. Il merge lo fa sempre Matteo.
 - Nella descrizione della PR: cosa cambia, come è stato testato, e i passi da
   fare sul Mac dopo il pull (`composer dump-autoload`, `migrations:migrate`...).
@@ -84,6 +86,9 @@ transazione e la annulla alla fine, quindi non deve lasciare dati.
   cache Twig o file di debug come `phpinfo()`.
 - Le route API sotto `/public/` passano da `AuthenticationMiddleware`: le nuove
   route non vanno escluse. L'utente corrente è in `$request->getAttribute('user')`.
+- PHPStan deve passare senza errori nuovi. Gli errori già presenti sono in
+  `phpstan-baseline.neon`: si possono togliere correggendo il codice e
+  rigenerando la baseline (`--generate-baseline`), mai aggiungere codice nuovo.
 - Password solo con `password_hash()` / `password_verify()`, mai nelle risposte JSON.
 - Campi di ordinamento e filtri che arrivano dall'URL vanno limitati a una lista
   di valori ammessi.
