@@ -24,6 +24,7 @@ parameters:
         - inc
         - bootstrap.php
         - anagrafiche
+        - desideri
         - film
         - libri
         - musica
@@ -35,8 +36,6 @@ parameters:
         - index.php
         - login.php
         - logout.php
-        - upload-image.php
-        - wish.php
 
     excludePaths:
         # Local configuration, not versioned (copied from inc.conf-sample.php)
