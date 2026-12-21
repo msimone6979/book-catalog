@@ -4,6 +4,7 @@ namespace App\Api;
 
 use entities\Articolo;
 use entities\Azienda;
+use entities\Film;
 use entities\Persona;
 use entities\Volume;
 
@@ -81,6 +82,20 @@ final class CatalogoNormalizer
             'autore' => self::persona($volume->getAutore()),
             'autori' => array_map([self::class, 'persona'], $volume->getAutori()),
             'casa_editrice' => self::azienda($volume->getCasaEditrice()),
+        ];
+    }
+
+    public static function film(Film $film): array
+    {
+        return self::articolo($film) + [
+            'durata' => $film->getDurata(),
+            'supporto' => $film->getSupporto(),
+            'paese' => $film->getPaese(),
+            'visto' => $film->getVisto(),
+            'registi' => array_map([self::class, 'persona'], $film->getRegisti()),
+            'attori' => array_map([self::class, 'persona'], $film->getAttori()),
+            'sceneggiatori' => array_map([self::class, 'persona'], $film->getSceneggiatori()),
+            'casa_produzione' => self::azienda($film->getCasaProduzione()),
         ];
     }
 
