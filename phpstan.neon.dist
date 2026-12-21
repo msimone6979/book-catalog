@@ -23,15 +23,12 @@ parameters:
         - bin/console
         - inc
         - bootstrap.php
+        - anagrafiche
         - film
         - libri
         - musica
         - migrations.php
         - authenticate.php
-        - autori.php
-        - autori-item.php
-        - casa-editrice.php
-        - casa-editrice-item.php
         - create-utente.php
         - dashboard.php
         - fill-database.php
