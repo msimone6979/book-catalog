@@ -7,6 +7,7 @@
  # filtri            [{nome, etichetta, valore, opzioni?, tipo?}]
  # colonne           [{etichetta, campo?}]: columns with a campo can be sorted
  # righe             [{id, immagine, celle}]
+ # immagini          false to leave out the cover column (default true)
  # ordinamento       {campo, verso}
  # query             active filters, kept by the sort links
  #}
@@ -73,13 +74,13 @@
          </div>
          <div class="x_content">
             {% if righe is empty %}
-            <p>Nessun {{ nome_articolo }} trovato.</p>
+            <p>Nessun risultato.</p>
             {% else %}
             <div class="table-responsive">
             <table class="table table-hover table-striped tabella-articoli">
                <thead>
                   <tr>
-                     <th>Copertina</th>
+                     {% if immagini ?? true %}<th>Copertina</th>{% endif %}
                      {% for colonna in colonne %}
                      <th style="white-space: nowrap">
                         {% if colonna.campo is defined %}
@@ -99,9 +100,11 @@
                <tbody>
                   {% for riga in righe %}
                   <tr>
+                     {% if immagini ?? true %}
                      <td>
                         {% if riga.immagine %}<img class="immagine-small" src="{{ riga.immagine }}" alt="">{% else %}<i class="fa fa-picture-o fa-2x text-muted"></i>{% endif %}
                      </td>
+                     {% endif %}
                      {% for cella in riga.celle %}
                      <td>{% if loop.first %}<a href="{{ scheda }}?id={{ riga.id }}"><strong>{{ cella }}</strong></a>{% else %}{{ cella ?? '-' }}{% endif %}</td>
                      {% endfor %}
