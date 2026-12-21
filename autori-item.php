@@ -195,11 +195,8 @@ $id = (isset($_GET["id"])) ? $_GET["id"] : "";
                     contentType: 'application/json',
                     data: JSON.stringify(data), // access in body
                 }).done(function() {
-                    if (msg.status === 200) {
-                        bootbox.alert("Modifica avvenuta con successo", function() {});
-                    }
-
-                }).error(function(msg) {
+                    bootbox.alert("Modifica avvenuta con successo", function() {});
+                }).fail(function(msg) {
 
                     if (msg.status === 200) {
                         bootbox.alert("Modifica avvenuta con successo", function() {})
@@ -309,7 +306,7 @@ $id = (isset($_GET["id"])) ? $_GET["id"] : "";
                             url: "./public/autore/" + id,
                             type: "DELETE",
                             contentType: "application/json",
-                            error: function(data) { // FIXME gestione error/success
+                            complete: function(data) {
                                 if (data.status === 200) {
                                     bootbox.alert("Cancellazione avvenuta con successo", function() {
                                         window.location.href = "autori.php";
