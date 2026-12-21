@@ -72,6 +72,7 @@ php create-utente.php && php fill-database.php   # dati di prova (msimone e ospi
 ./vendor/bin/phpunit --testsuite database   # test dei repository (serve il DB)
 npm ci && npx playwright install chromium   # solo la prima volta, per i test e2e
 npm run test:e2e                            # test delle pagine nel browser (avvia da solo il server PHP)
+E2E_CHANNEL=chrome npm run test:e2e         # come sopra, col Google Chrome installato (macOS 12: niente playwright install)
 ./vendor/bin/phpstan analyse                # analisi statica (livello 5, config in phpstan.neon.dist)
 php -S 127.0.0.1:8000                       # server di sviluppo
 ```
