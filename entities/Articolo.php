@@ -53,9 +53,9 @@ abstract class Articolo
     #[ORM\Column(type: 'boolean', options: ['default' => 0])]
     protected bool $completato = false;
 
-    /** Kept until the wishlist becomes per user */
-    #[ORM\Column(type: 'boolean', options: ['default' => 0])]
-    protected bool $isWish = false;
+    /** False while the article is only in the wish lists (see Desiderio) */
+    #[ORM\Column(type: 'boolean', options: ['default' => 1])]
+    protected bool $inCatalogo = true;
 
     /** @var Collection<int, ArticoloPersona> */
     #[ORM\OneToMany(targetEntity: ArticoloPersona::class, mappedBy: 'articolo', cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -176,14 +176,14 @@ abstract class Articolo
         return $this;
     }
 
-    public function getIsWish(): bool
+    public function isInCatalogo(): bool
     {
-        return $this->isWish;
+        return $this->inCatalogo;
     }
 
-    public function setIsWish($isWish): static
+    public function setInCatalogo(bool $inCatalogo): static
     {
-        $this->isWish = self::toBool($isWish);
+        $this->inCatalogo = $inCatalogo;
         return $this;
     }
 

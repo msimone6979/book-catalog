@@ -11,7 +11,7 @@ use entities\Persona;
  * Copies the data sent by the API or by the web form on a film.
  *
  * Keys are the same for both: titolo, sottotitolo, descrizione, genere, anno,
- * lingua, prezzo, immagine, isWish, visto, durata, supporto, paese,
+ * lingua, prezzo, immagine, visto, durata, supporto, paese,
  * idCasaProduzione, idRegisti, idAttori, idSceneggiatori (lists of ids).
  */
 final class FilmData
@@ -56,7 +56,6 @@ final class FilmData
             ->setLingua(self::text($data, 'lingua'))
             ->setPrezzo($prezzo === null || $prezzo === '' ? null : str_replace(',', '.', (string) $prezzo))
             ->setImmagine(self::text($data, 'immagine'))
-            ->setIsWish($data['isWish'] ?? false)
             ->setVisto($data['visto'] ?? false)
             ->setDurata($data['durata'] ?? null)
             ->setSupporto(self::text($data, 'supporto'))

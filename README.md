@@ -14,6 +14,10 @@
   several people, each with its own role.
 - `Azienda`: companies (publishers, labels, production companies).
 
+- `Desiderio`: an article in the wish list of a user. The catalog is shared, each
+  user has their own wish list. `Articolo::inCatalogo` is false while the article
+  is only in the wish lists.
+
 The API routes `/autore` and `/casa-editrice` are kept for the web pages and work
 on `Persona` and `Azienda`.
 
@@ -21,8 +25,8 @@ on `Persona` and `Azienda`.
 
 ```
 php bin/console migrations:migrate
+php create-utente.php     # users msimone and ospite / password
 php fill-database.php
-php create-utente.php     # user msimone / password
 ```
 
 ## Console

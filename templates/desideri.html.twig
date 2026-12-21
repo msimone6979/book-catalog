@@ -1,13 +1,14 @@
 {#
- # Wish list of every module.
+ # Wish list of the logged in user, for every module.
  #
- # righe    [{id, url, scheda, tipo, titolo, persone, anno, prezzo, immagine}]
+ # righe    [{id, url, scheda, tipo, titolo, persone, anno, prezzo, immagine,
+ #          in_catalogo, ultimo}]: ultimo when removing it deletes the article
  # totale   sum of the prices
  # nuovi    [{etichetta, url}]: new article already in the wish list, per module
  #}
 {% extends 'layout/base.html.twig' %}
 
-{% block title %}Lista dei desideri{% endblock %}
+{% block title %}La mia lista dei desideri{% endblock %}
 
 {% block content %}
 {% include 'partials/_messaggio.html.twig' %}
@@ -26,7 +27,7 @@
          </div>
          <div class="x_content">
             {% if righe is empty %}
-            <p>La lista dei desideri è vuota.</p>
+            <p>La tua lista dei desideri è vuota.</p>
             {% else %}
             <div class="table-responsive">
             <table class="table table-hover table-striped tabella-articoli">
@@ -37,17 +38,23 @@
                   {% for riga in righe %}
                   <tr>
                      <td>{% if riga.immagine %}<img class="immagine-small" src="{{ riga.immagine }}" alt="">{% else %}<i class="fa fa-picture-o fa-2x text-muted"></i>{% endif %}</td>
-                     <td><a href="{{ riga.url }}"><strong>{{ riga.titolo }}</strong></a></td>
+                     <td><a href="{{ riga.url }}"><strong>{{ riga.titolo }}</strong></a>{% if riga.in_catalogo %} <span class="label label-info">Già in catalogo</span>{% endif %}</td>
                      <td>{{ riga.tipo }}</td>
                      <td>{{ riga.persone ?? '-' }}</td>
                      <td>{{ riga.anno ?? '-' }}</td>
                      <td class="text-right">{{ riga.prezzo is not null ? riga.prezzo|number_format(2, ',', '.') ~ ' €' : '-' }}</td>
-                     <td style="white-space: nowrap">
+                     <td>
+                        <div style="display: flex">
                         <a href="{{ riga.url }}" class="btn btn-success btn-sm" title="Apri"><i class="fa fa-search"></i></a>
-                        <form method="post" action="{{ riga.scheda }}?action=buy&amp;id={{ riga.id }}" style="display: inline">
+                        <form method="post" action="{{ riga.scheda }}?action=buy&amp;id={{ riga.id }}">
                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                           <button type="submit" class="btn btn-primary btn-sm" title="Acquistato: sposta nel catalogo"><i class="fa fa-shopping-cart"></i></button>
+                           <button type="submit" class="btn btn-primary btn-sm" title="{{ riga.in_catalogo ? 'Acquistato: togli dalla lista' : 'Acquistato: sposta nel catalogo' }}"><i class="fa fa-shopping-cart"></i></button>
                         </form>
+                        <form method="post" action="{{ riga.scheda }}?action=unwish&amp;id={{ riga.id }}"{% if riga.ultimo %} onsubmit="return confirm('Nessun altro lo desidera e non è in catalogo: verrà eliminato. Continuare?');"{% endif %}>
+                           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                           <button type="submit" class="btn btn-danger btn-sm" title="Togli dalla lista"><i class="fa fa-times"></i></button>
+                        </form>
+                        </div>
                      </td>
                   </tr>
                   {% endfor %}

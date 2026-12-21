@@ -48,8 +48,10 @@ final class CatalogoNormalizer
 
     /**
      * Common data of every article.
+     *
+     * @param bool $isWish whether it is in the wish list of the current user
      */
-    public static function articolo(Articolo $articolo): array
+    public static function articolo(Articolo $articolo, bool $isWish = false): array
     {
         $persone = [];
         foreach ($articolo->getContributi() as $contributo) {
@@ -68,14 +70,15 @@ final class CatalogoNormalizer
             'anno' => $articolo->getAnno(),
             'lingua' => $articolo->getLingua(),
             'completato' => $articolo->isCompletato(),
-            'is_wish' => $articolo->getIsWish(),
+            'in_catalogo' => $articolo->isInCatalogo(),
+            'is_wish' => $isWish,
             'persone' => $persone,
         ];
     }
 
-    public static function volume(Volume $volume): array
+    public static function volume(Volume $volume, bool $isWish = false): array
     {
-        return self::articolo($volume) + [
+        return self::articolo($volume, $isWish) + [
             'pagine' => $volume->getPagine(),
             'letto' => $volume->getLetto(),
             'formato_ebook' => $volume->getFormatoEbook(),
@@ -86,9 +89,9 @@ final class CatalogoNormalizer
         ];
     }
 
-    public static function film(Film $film): array
+    public static function film(Film $film, bool $isWish = false): array
     {
-        return self::articolo($film) + [
+        return self::articolo($film, $isWish) + [
             'durata' => $film->getDurata(),
             'supporto' => $film->getSupporto(),
             'paese' => $film->getPaese(),
@@ -100,9 +103,9 @@ final class CatalogoNormalizer
         ];
     }
 
-    public static function album(Album $album): array
+    public static function album(Album $album, bool $isWish = false): array
     {
-        return self::articolo($album) + [
+        return self::articolo($album, $isWish) + [
             'tracce' => $album->getTracce(),
             'durata' => $album->getDurata(),
             'supporto' => $album->getSupporto(),
@@ -112,6 +115,27 @@ final class CatalogoNormalizer
             'produttori' => array_map([self::class, 'persona'], $album->getProduttori()),
             'etichetta' => self::azienda($album->getEtichetta()),
         ];
+    }
+
+    /**
+     * Articles of any type, each with the data of its own type.
+     *
+     * @param iterable<Articolo> $articoli
+     * @param int[] $desiderati ids of the articles in the wish list of the current user
+     */
+    public static function articoli(iterable $articoli, array $desiderati): array
+    {
+        $result = [];
+        foreach ($articoli as $articolo) {
+            $isWish = in_array($articolo->getId(), $desiderati, true);
+            $result[] = match (true) {
+                $articolo instanceof Volume => self::volume($articolo, $isWish),
+                $articolo instanceof Film => self::film($articolo, $isWish),
+                $articolo instanceof Album => self::album($articolo, $isWish),
+                default => self::articolo($articolo, $isWish),
+            };
+        }
+        return $result;
     }
 
     /**

@@ -166,14 +166,14 @@ final class VolumeTest extends TestCase
     public function testTitleIsUniquePerType(): void
     {
         $connection = $this->em->getConnection();
-        $connection->insert('articolo', ['tipo' => 'volume', 'titolo' => 'Titolo condiviso', 'completato' => 0, 'isWish' => 0]);
+        $connection->insert('articolo', ['tipo' => 'volume', 'titolo' => 'Titolo condiviso', 'completato' => 0, 'inCatalogo' => 1]);
 
         // Same title for another type is allowed
-        $connection->insert('articolo', ['tipo' => 'film', 'titolo' => 'Titolo condiviso', 'completato' => 0, 'isWish' => 0]);
+        $connection->insert('articolo', ['tipo' => 'film', 'titolo' => 'Titolo condiviso', 'completato' => 0, 'inCatalogo' => 1]);
 
         // Same title for the same type is not
         $this->expectException(\Doctrine\DBAL\Exception\UniqueConstraintViolationException::class);
-        $connection->insert('articolo', ['tipo' => 'volume', 'titolo' => 'Titolo condiviso', 'completato' => 0, 'isWish' => 0]);
+        $connection->insert('articolo', ['tipo' => 'volume', 'titolo' => 'Titolo condiviso', 'completato' => 0, 'inCatalogo' => 1]);
     }
 
     public function testDeletingAVolumeRemovesItsPeopleLinks(): void

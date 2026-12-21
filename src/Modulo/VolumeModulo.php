@@ -115,11 +115,6 @@ final class VolumeModulo extends Modulo
         $this->repository()->delete(self::volume($articolo));
     }
 
-    public function compra(Articolo $articolo): void
-    {
-        $this->repository()->buy(self::volume($articolo));
-    }
-
     public function templateModifica(): string
     {
         return 'libri/modifica.html.twig';

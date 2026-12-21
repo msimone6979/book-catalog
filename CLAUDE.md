@@ -36,7 +36,8 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `src/Anagrafica/` | `PersonaAnagrafica` e `AziendaAnagrafica`: campi, filtri e salvataggio delle anagrafiche, usate da `App\Web\PaginaAnagrafica` |
 | `src/Modulo/` | Una classe per modulo (`VolumeModulo`, `FilmModulo`, `AlbumModulo`): filtri, colonne, campi della scheda, caricamento e salvataggio |
 | `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `PaginaAnagrafica`, `PaginaDesideri`, `ImageUpload` (copertine caricate dai form), `Url` (indirizzi dalla radice dell'app) |
-| `desideri/` | Lista dei desideri di tutti i moduli (`App\Web\PaginaDesideri`) |
+| `desideri/` | Lista dei desideri dell'utente collegato, per tutti i moduli (`App\Web\PaginaDesideri`) |
+| `src/Desideri/` | `ListaDesideri`: liste dei desideri per utente, usata da pagine e API |
 | `*.php` nella radice | Login, logout, dashboard e script da riga di comando (dati di prova, utenti) |
 | `templates/articolo/` | Template generici di elenco, scheda e modifica, riusati da ogni modulo |
 | `templates/<modulo>/` | Solo `modifica.html.twig` con i campi specifici del modulo |
@@ -51,7 +52,10 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
   `ArticoloPersona` con un `RuoloPersona`: più persone per articolo, ognuna col
   suo ruolo.
 - `Azienda`: case editrici, etichette, case di produzione.
-- Il catalogo è condiviso tra gli utenti; la wishlist è per utente.
+- Il catalogo è condiviso tra gli utenti; la wishlist è per utente: `Desiderio`
+  collega `Utente` e `Articolo`. `Articolo::inCatalogo` è falso finché
+  l'articolo è solo nelle liste dei desideri. Le liste si modificano solo
+  tramite `App\Desideri\ListaDesideri` (aggiungi, togli, acquistato).
 
 ## Comandi
 
@@ -60,7 +64,7 @@ composer install
 php bin/console migrations:migrate          # crea/aggiorna lo schema
 php bin/console migrations:diff             # dopo aver cambiato le entità
 php bin/console orm:validate-schema
-php fill-database.php && php create-utente.php   # dati di prova (msimone / password)
+php create-utente.php && php fill-database.php   # dati di prova (msimone e ospite / password)
 ./vendor/bin/phpunit                        # tutti i test (config in phpunit.xml)
 ./vendor/bin/phpunit --testsuite unit       # solo i test senza database
 ./vendor/bin/phpunit --testsuite database   # test dei repository (serve il DB)

@@ -2,7 +2,8 @@
 /**
  * Fill the database with fake data for development.
  *
- * Usage: php fill-database.php
+ * Usage: php fill-database.php (after create-utente.php, or the wish lists
+ * stay empty)
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -13,15 +14,30 @@ require_once __DIR__ . '/bootstrap.php';
 
 use App\Database\Database;
 use entities\Album;
+use entities\Articolo;
 use entities\Azienda;
+use entities\Desiderio;
 use entities\Film;
 use entities\Persona;
 use entities\RuoloPersona;
+use entities\Utente;
 use entities\Volume;
 
 $entityManager = Database::entityManager();
 
 $faker = Faker\Factory::create('it_IT');
+
+// Some articles are not in the catalog yet, but in the wish list of one or more users
+$utenti = $entityManager->getRepository(Utente::class)->findAll();
+$desidera = function (Articolo $articolo) use ($entityManager, $faker, $utenti): void {
+    if (!$utenti || !$faker->boolean(25)) {
+        return;
+    }
+    $articolo->setInCatalogo(false);
+    foreach ($faker->randomElements($utenti, $faker->numberBetween(1, min(2, count($utenti)))) as $utente) {
+        $entityManager->persist(new Desiderio($utente, $articolo));
+    }
+};
 
 // Persone
 $persone = [];
@@ -60,7 +76,6 @@ for ($i = 0; $i < $n; $i++) {
         ->setPagine($faker->numberBetween(100, 800))
         ->setLingua($faker->randomElement(['Italiano', 'Inglese', 'Francese']))
         ->setLetto($faker->boolean)
-        ->setIsWish($faker->boolean(20))
         ->setFormatoCartaceo($faker->boolean)
         ->setFormatoEbook($faker->boolean)
         ->setCasaEditrice($faker->randomElement($aziende));
@@ -73,6 +88,7 @@ for ($i = 0; $i < $n; $i++) {
     }
 
     $entityManager->persist($volume);
+    $desidera($volume);
 }
 $entityManager->flush();
 echo "Generati $n volumi\n";
@@ -91,12 +107,12 @@ for ($i = 0; $i < $n; $i++) {
         ->setPaese($faker->country)
         ->setSupporto($faker->randomElement(Film::SUPPORTI))
         ->setVisto($faker->boolean)
-        ->setIsWish($faker->boolean(20))
         ->setCasaProduzione($faker->randomElement($aziende))
         ->setRegisti([$faker->randomElement($persone)])
         ->setAttori($faker->randomElements($persone, min(count($persone), $faker->numberBetween(2, 4))));
 
     $entityManager->persist($film);
+    $desidera($film);
 }
 $entityManager->flush();
 echo "Generati $n film\n";
@@ -115,12 +131,12 @@ for ($i = 0; $i < $n; $i++) {
         ->setLingua($faker->randomElement(['Italiano', 'Inglese', 'Strumentale']))
         ->setSupporto($faker->randomElement(Album::SUPPORTI))
         ->setAscoltato($faker->boolean)
-        ->setIsWish($faker->boolean(20))
         ->setEtichetta($faker->randomElement($aziende))
         ->setArtisti([$faker->randomElement($persone)])
         ->setCompositori($faker->randomElements($persone, min(count($persone), $faker->numberBetween(1, 2))));
 
     $entityManager->persist($album);
+    $desidera($album);
 }
 $entityManager->flush();
 echo "Generati $n album\n";

@@ -81,7 +81,6 @@ final class ArticoloTest extends TestCase
     {
         $volume = (new Volume())
             ->setLetto('true')
-            ->setIsWish('false')
             ->setFormatoEbook('1')
             ->setPrezzo('12.50')
             ->setAnno('')
@@ -89,7 +88,7 @@ final class ArticoloTest extends TestCase
 
         $this->assertTrue($volume->getLetto());
         $this->assertTrue($volume->isCompletato());
-        $this->assertFalse($volume->getIsWish());
+        $this->assertTrue($volume->isInCatalogo());
         $this->assertTrue($volume->getFormatoEbook());
         $this->assertSame(12.5, $volume->getPrezzo());
         $this->assertNull($volume->getAnno());
@@ -106,7 +105,7 @@ final class ArticoloTest extends TestCase
 
         $data = CatalogoNormalizer::volume($volume);
 
-        foreach (['id', 'titolo', 'letto', 'formato_ebook', 'formato_cartaceo', 'is_wish', 'autore', 'casa_editrice'] as $key) {
+        foreach (['id', 'titolo', 'letto', 'formato_ebook', 'formato_cartaceo', 'is_wish', 'in_catalogo', 'autore', 'casa_editrice'] as $key) {
             $this->assertArrayHasKey($key, $data);
         }
         $this->assertSame('volume', $data['tipo']);

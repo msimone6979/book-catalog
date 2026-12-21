@@ -1,6 +1,7 @@
 <?php
 /**
- * Create the development user (msimone / password).
+ * Create the development users: msimone and ospite (password: password).
+ * Two users, to try the wish lists. Those already there are left as they are.
  *
  * Usage: php create-utente.php
  */
@@ -16,14 +17,19 @@ use entities\Utente;
 
 $entityManager = Database::entityManager();
 
-$u = new Utente();
-$u->setNome('Matteo');
-$u->setCognome('Simone');
-$u->setUsername('msimone');
-$u->setPassword('password');
-$u->setLivello(1);
+foreach ([['Matteo', 'Simone', 'msimone', 1], ['Utente', 'Ospite', 'ospite', 0]] as [$nome, $cognome, $username, $livello]) {
+    if ($entityManager->getRepository(Utente::class)->findOneBy(['username' => $username])) {
+        echo "Utente già presente: $username\n";
+        continue;
+    }
 
-$entityManager->persist($u);
+    $utente = (new Utente())
+        ->setNome($nome)
+        ->setCognome($cognome)
+        ->setUsername($username)
+        ->setPassword('password')
+        ->setLivello($livello);
+    $entityManager->persist($utente);
+    echo "Utente creato: $username\n";
+}
 $entityManager->flush();
-
-echo "Utente creato: msimone\n";

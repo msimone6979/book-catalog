@@ -11,7 +11,7 @@ use entities\Persona;
  * Copies the data sent by the API or by the web form on an album.
  *
  * Keys are the same for both: titolo, sottotitolo, descrizione, genere, anno,
- * lingua, prezzo, immagine, isWish, ascoltato, tracce, durata, supporto,
+ * lingua, prezzo, immagine, ascoltato, tracce, durata, supporto,
  * idEtichetta, idArtisti, idCompositori, idProduttori (lists of ids).
  */
 final class AlbumData
@@ -56,7 +56,6 @@ final class AlbumData
             ->setLingua(self::text($data, 'lingua'))
             ->setPrezzo($prezzo === null || $prezzo === '' ? null : str_replace(',', '.', (string) $prezzo))
             ->setImmagine(self::text($data, 'immagine'))
-            ->setIsWish($data['isWish'] ?? false)
             ->setAscoltato($data['ascoltato'] ?? false)
             ->setTracce($data['tracce'] ?? null)
             ->setDurata($data['durata'] ?? null)

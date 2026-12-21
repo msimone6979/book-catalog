@@ -1,7 +1,10 @@
 {#
  # Generic detail page of an article, shared by the catalog modules.
  #
- # campi   {etichetta: valore}: empty values are left out
+ # campi                {etichetta: valore}: empty values are left out
+ # is_wish              in the wish list of the logged in user
+ # in_catalogo          false while it is only in the wish lists
+ # desiderato_da_altri  in the wish list of some other user
  #}
 {% extends 'layout/base.html.twig' %}
 
@@ -11,7 +14,7 @@
 {% include 'partials/_messaggio.html.twig' %}
 
 <ol class="breadcrumb">
-   <li class="breadcrumb-item"><a href="{{ pagina }}{% if is_wish %}?isWish=1{% endif %}">{{ is_wish ? 'Lista dei desideri' : 'Elenco' }}</a></li>
+   <li class="breadcrumb-item"><a href="{{ in_catalogo ? pagina : url('desideri/') }}">{{ in_catalogo ? 'Elenco' : 'Lista dei desideri' }}</a></li>
    <li class="breadcrumb-item active">{{ titolo }}</li>
 </ol>
 
@@ -19,9 +22,15 @@
    <div class="col-md-12 col-sm-12">
       <div class="x_panel">
          <div class="x_title">
-            <h2>{{ titolo }}{% if sottotitolo %} <small>{{ sottotitolo }}</small>{% endif %}</h2>
+            <h2>{{ titolo }}{% if sottotitolo %} <small>{{ sottotitolo }}</small>{% endif %}{% if not in_catalogo %} <span class="label label-warning" style="color: #fff">Non ancora in catalogo</span>{% endif %}</h2>
             <ul class="nav navbar-right panel_toolbox">
-               {% if is_wish %}
+               <li>
+                  <form method="post" action="{{ scheda }}?action={{ is_wish ? 'unwish' : 'wish' }}&amp;id={{ id }}" style="display: inline"{% if is_wish and not in_catalogo and not desiderato_da_altri %} onsubmit="return confirm('Nessun altro lo desidera e non è in catalogo: verrà eliminato. Continuare?');"{% endif %}>
+                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                     <button type="submit" class="btn btn-round btn-default"><i class="fa {{ is_wish ? 'fa-heart' : 'fa-heart-o' }}"></i> {{ is_wish ? 'Togli dai desideri' : 'Aggiungi ai desideri' }}</button>
+                  </form>
+               </li>
+               {% if is_wish or not in_catalogo %}
                <li>
                   <form method="post" action="{{ scheda }}?action=buy&amp;id={{ id }}" style="display: inline">
                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -31,7 +40,7 @@
                {% endif %}
                <li><a href="{{ scheda }}?action=edit&amp;id={{ id }}" class="btn btn-round btn-warning" style="color: #fff"><i class="fa fa-edit"></i> Modifica</a></li>
                <li>
-                  <form method="post" action="{{ scheda }}?action=delete&amp;id={{ id }}" style="display: inline" onsubmit="return confirm('Eliminare questo {{ nome_articolo|e('js') }}?');">
+                  <form method="post" action="{{ scheda }}?action=delete&amp;id={{ id }}" style="display: inline" onsubmit="return confirm('Eliminare questo {{ nome_articolo|e('js') }}?{% if desiderato_da_altri %} Sparirà anche dalla lista dei desideri di altri utenti.{% endif %}');">
                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                      <button type="submit" class="btn btn-round btn-danger"><i class="fa fa-trash"></i> Elimina</button>
                   </form>

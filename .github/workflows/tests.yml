@@ -76,7 +76,7 @@ jobs:
         run: php bin/console orm:validate-schema
 
       - name: Load fake data
-        run: php fill-database.php && php create-utente.php
+        run: php create-utente.php && php fill-database.php
 
       - name: Database tests
         run: vendor/bin/phpunit --testsuite database

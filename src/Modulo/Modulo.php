@@ -91,11 +91,6 @@ abstract class Modulo
     abstract public function elimina(Articolo $articolo): void;
 
     /**
-     * Move an article from the wish list to the catalog.
-     */
-    abstract public function compra(Articolo $articolo): void;
-
-    /**
      * Template of the edit page, which extends articolo/modifica.html.twig.
      */
     abstract public function templateModifica(): string;

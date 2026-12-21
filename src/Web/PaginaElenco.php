@@ -19,6 +19,9 @@ final class PaginaElenco
         }
         $filtri['isWish'] = !empty($_GET['isWish']);
 
+        $query = array_filter($filtri);
+        $filtri['idUtente'] = UtenteCorrente::id();
+
         $campi = $modulo->campiOrdinabili();
         $ordinamento = [
             'campo' => in_array($_GET['ordina'] ?? '', $campi, true) ? $_GET['ordina'] : $campi[0],
@@ -38,7 +41,7 @@ final class PaginaElenco
         foreach ($modulo->filtri() as $nome => $filtro) {
             $campiFiltro[] = ['nome' => $nome, 'valore' => $filtri[$nome]] + $filtro;
         }
-        $campiFiltro[] = ['nome' => 'isWish', 'etichetta' => 'Solo lista dei desideri', 'valore' => $filtri['isWish'], 'tipo' => 'checkbox'];
+        $campiFiltro[] = ['nome' => 'isWish', 'etichetta' => 'Solo la mia lista dei desideri', 'valore' => $filtri['isWish'], 'tipo' => 'checkbox'];
 
         echo ViewFactory::render('articolo/elenco.html.twig', [
             'titolo' => $filtri['isWish'] ? $modulo->titoloDesideri() : $modulo->titolo(),
@@ -50,7 +53,7 @@ final class PaginaElenco
             'colonne' => $modulo->colonne(),
             'righe' => $righe,
             'ordinamento' => $ordinamento,
-            'query' => array_filter($filtri),
+            'query' => $query,
             'csrf_token' => Csrf::token(),
             'messaggio' => Pagine::prendiMessaggio(),
         ]);
