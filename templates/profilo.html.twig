@@ -4,6 +4,7 @@
  # valori   nome, cognome, username shown in the form
  # errori   {dati?, password?, foto?}: error of the form just sent
  # ha_foto  whether the user has uploaded a photo
+ # parole_prevedibili  words that do not count for the password strength
  # desideri number of articles in the wish list
  #}
 {% extends 'layout/base.html.twig' %}
@@ -77,6 +78,12 @@
                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                {{ form.testo('password_attuale', 'Password attuale *', '', 'password', 'required autocomplete="current-password"') }}
                {{ form.testo('password_nuova', 'Nuova password *', '', 'password', 'required autocomplete="new-password" minlength="' ~ password_min ~ '"') }}
+               <div class="form-group" id="robustezza" data-prevedibili="{{ parole_prevedibili|json_encode }}" hidden>
+                  <div class="col-md-7 col-sm-9 col-md-offset-3 col-sm-offset-3">
+                     <div class="robustezza-barra"><div></div></div>
+                     <small aria-live="polite">Robustezza: <strong></strong><span class="text-muted"></span></small>
+                  </div>
+               </div>
                {{ form.testo('password_conferma', 'Ripeti la nuova password *', '', 'password', 'required autocomplete="new-password" minlength="' ~ password_min ~ '"') }}
                <div class="form-group">
                   <div class="col-md-7 col-sm-9 col-md-offset-3 col-sm-offset-3">
@@ -88,4 +95,48 @@
       </div>
    </div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+// Strength of the new password while typing: debole, media or sicura, with the
+// same rules as App\Utente\RobustezzaPassword, which refuses the weak ones.
+(function () {
+   var campo = document.getElementById('password_nuova');
+   var riquadro = document.getElementById('robustezza');
+   var MINIMO = {{ password_min }};
+   var prevedibili = JSON.parse(riquadro.dataset.prevedibili);
+
+   function valuta(password) {
+      var resto = prevedibili.reduce(function (resto, parola) {
+         for (var i; (i = resto.toLowerCase().indexOf(parola)) !== -1;) {
+            resto = resto.slice(0, i) + resto.slice(i + parola.length);
+         }
+         return resto;
+      }, password);
+      var lunghezza = Array.from(resto).length;
+      var tipi = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/].filter(function (tipo) { return tipo.test(resto); }).length;
+
+      if (lunghezza < MINIMO || new Set(resto).size < 5) {
+         return 'debole';
+      }
+      if (lunghezza >= 16 || (lunghezza >= 12 && tipi >= 3)) {
+         return 'sicura';
+      }
+      return lunghezza >= 12 || tipi >= 2 ? 'media' : 'debole';
+   }
+
+   function aggiorna() {
+      riquadro.hidden = campo.value === '';
+      var livello = valuta(campo.value);
+      riquadro.dataset.livello = livello;
+      campo.setCustomValidity(campo.value !== '' && livello === 'debole' ? 'Password troppo debole' : '');
+      riquadro.querySelector('strong').textContent = livello;
+      riquadro.querySelector('span').textContent = livello === 'sicura' ? '' : '. Usa almeno 12 caratteri con maiuscole, minuscole, numeri o simboli, senza parole comuni.';
+   }
+
+   campo.addEventListener('input', aggiorna);
+   aggiorna();
+})();
+</script>
 {% endblock %}

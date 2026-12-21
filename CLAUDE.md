@@ -38,7 +38,7 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `PaginaAnagrafica`, `PaginaDesideri`, `ImageUpload` (copertine e foto caricate dai form), `Url` (indirizzi dalla radice dell'app) |
 | `desideri/` | Lista dei desideri dell'utente collegato, per tutti i moduli (`App\Web\PaginaDesideri`) |
 | `profilo/` | Profilo dell'utente collegato: dati personali, cambio password e foto, salvata in `upload/profili/` (`App\Web\PaginaProfilo`) |
-| `src/Utente/` | `Profilo`: controlli e salvataggio delle modifiche al proprio account |
+| `src/Utente/` | `Profilo`: controlli e salvataggio delle modifiche al proprio account; `RobustezzaPassword`: password debole, media o sicura, con le stesse regole nel JavaScript di `templates/profilo.html.twig` |
 | `src/Desideri/` | `ListaDesideri`: liste dei desideri per utente, usata da pagine e API |
 | `*.php` nella radice | Login, logout, dashboard e script da riga di comando (dati di prova, utenti) |
 | `templates/articolo/` | Template generici di elenco, scheda e modifica, riusati da ogni modulo |

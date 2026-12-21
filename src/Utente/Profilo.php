@@ -76,6 +76,10 @@ final class Profilo
             throw new \InvalidArgumentException('Le due nuove password non coincidono');
         }
 
+        if (RobustezzaPassword::valuta($nuova, RobustezzaPassword::prevedibili($utente)) === RobustezzaPassword::DEBOLE) {
+            throw new \InvalidArgumentException('La nuova password è troppo debole: usa più caratteri di tipo diverso, senza parole comuni né i tuoi dati');
+        }
+
         $utente->setPassword($nuova)->setDataUltimoAggiornamento(new \DateTime());
         $this->em->flush();
     }
