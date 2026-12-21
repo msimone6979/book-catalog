@@ -12,6 +12,7 @@
             <file>tests/ArticoloTest.php</file>
             <file>tests/AuthenticationMiddlewareTest.php</file>
             <file>tests/CoverImageValidatorTest.php</file>
+            <file>tests/AnagraficaTest.php</file>
             <file>tests/UrlTest.php</file>
         </testsuite>
         <!-- Repository tests: need inc/inc.conf.php and a migrated database with fake data -->

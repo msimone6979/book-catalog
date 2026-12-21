@@ -3,11 +3,12 @@ require_once __DIR__ . '/../bootstrap.php';
 
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use entities\ArticoloPersona;
 use entities\Persona;
 
 class PersonaRepository
 {
-    private const ORDER_FIELDS = ['nome', 'cognome', 'nazionalita'];
+    public const ORDER_FIELDS = ['nome', 'cognome', 'nazionalita'];
 
     private $em;
 
@@ -57,7 +58,7 @@ class PersonaRepository
             $this->em->flush();
             return $persona->getId();
         } catch (UniqueConstraintViolationException $e) {
-            throw new Exception("Esiste gi&agrave; una persona con il nome e cognome specificato");
+            throw new DomainException("Esiste già una persona con il nome e cognome specificato");
         }
     }
 
@@ -66,7 +67,7 @@ class PersonaRepository
         try {
             $this->em->flush();
         } catch (UniqueConstraintViolationException $e) {
-            throw new Exception("Esiste gi&agrave; una persona con il nome e cognome specificato");
+            throw new DomainException("Esiste già una persona con il nome e cognome specificato");
         }
     }
 
@@ -76,7 +77,25 @@ class PersonaRepository
             $this->em->remove($persona);
             $this->em->flush();
         } catch (ForeignKeyConstraintViolationException $e) {
-            throw new Exception("Impossibile cancellare la persona selezionata, eliminare prima gli articoli ad essa associati");
+            throw new DomainException("Impossibile cancellare la persona selezionata, eliminare prima gli articoli ad essa associati");
         }
+    }
+
+    /**
+     * Articles the person is linked to, with the role, sorted by title.
+     *
+     * @return ArticoloPersona[]
+     */
+    function articoli(Persona $persona): array
+    {
+        return $this->em->createQueryBuilder()
+            ->select('c', 'a')
+            ->from(ArticoloPersona::class, 'c')
+            ->join('c.articolo', 'a')
+            ->where('c.persona = :persona')
+            ->setParameter('persona', $persona)
+            ->orderBy('a.titolo')
+            ->getQuery()
+            ->getResult();
     }
 }

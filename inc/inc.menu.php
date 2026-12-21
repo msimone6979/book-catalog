@@ -20,10 +20,10 @@
             <h3>Generale</h3>
             <ul class="nav side-menu">
                <li>
-                  <a href="autori.php"><i class="fa fa-user"></i> Autori</a>
+                  <a href="anagrafiche/persone.php"><i class="fa fa-user"></i> Persone</a>
                </li>
                <li>
-                  <a href="casa-editrice.php"><i class="fa fa-building"></i> Casa Editrice </a>
+                  <a href="anagrafiche/aziende.php"><i class="fa fa-building"></i> Aziende</a>
                </li>
                <li>
                   <a href="libri/"><i class="fa fa-book"></i>Libri</a>

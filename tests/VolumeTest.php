@@ -6,6 +6,7 @@ require_once __DIR__ . '/../repository/VolumeRepository.php';
 require_once __DIR__ . '/../repository/PersonaRepository.php';
 require_once __DIR__ . '/../repository/AziendaRepository.php';
 
+use entities\Azienda;
 use entities\Persona;
 use entities\RuoloPersona;
 use entities\Volume;
@@ -121,6 +122,36 @@ final class VolumeTest extends TestCase
 
         $this->expectException(\DomainException::class);
         (new VolumeRepository())->save($this->newVolume('Volume doppio'));
+    }
+
+    public function testArticlesOfAPersonAndACompany(): void
+    {
+        $autore = (new Persona())->setNome('Legami')->setCognome('Persona');
+        $editore = (new Azienda())->setDenominazione('Editore dei legami');
+        $this->em->persist($autore);
+        $this->em->persist($editore);
+        $this->em->persist($this->newVolume('Volume collegato')->addPersona($autore, RuoloPersona::AUTORE)->setCasaEditrice($editore));
+        $this->em->flush();
+
+        $contributi = (new PersonaRepository())->articoli($autore);
+        $this->assertCount(1, $contributi);
+        $this->assertSame('Volume collegato', $contributi[0]->getArticolo()->getTitolo());
+        $this->assertSame(RuoloPersona::AUTORE, $contributi[0]->getRuolo());
+
+        $articoli = (new AziendaRepository())->articoli($editore);
+        $this->assertCount(1, $articoli);
+        $this->assertSame('Casa editrice', $articoli[0]['ruolo']);
+    }
+
+    public function testAPersonWithArticlesCannotBeDeleted(): void
+    {
+        $autore = (new Persona())->setNome('Non')->setCognome('Cancellabile');
+        $this->em->persist($autore);
+        $this->em->persist($this->newVolume('Volume che blocca')->addPersona($autore, RuoloPersona::AUTORE));
+        $this->em->flush();
+
+        $this->expectException(\DomainException::class);
+        (new PersonaRepository())->delete($autore);
     }
 
     public function testUnsafeOrderFieldIsIgnored(): void

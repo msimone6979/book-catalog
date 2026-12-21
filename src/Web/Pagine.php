@@ -2,6 +2,7 @@
 
 namespace App\Web;
 
+use entities\Articolo;
 use entities\Persona;
 
 /**
@@ -10,6 +11,29 @@ use entities\Persona;
 final class Pagine
 {
     private const MESSAGGIO = 'messaggio_flash';
+
+    /** Folder of the module pages and label, by article type */
+    private const MODULI = [
+        'volume' => ['libri', 'Libro'],
+        'film' => ['film', 'Film'],
+        'album' => ['musica', 'Album'],
+    ];
+
+    /**
+     * URL of the detail page of an article, in the folder of its module.
+     */
+    public static function urlArticolo(Articolo $articolo): string
+    {
+        return Url::to(self::MODULI[$articolo->getTipo()][0] . '/scheda.php?id=' . $articolo->getId());
+    }
+
+    /**
+     * "Libro", "Film", "Album".
+     */
+    public static function tipoArticolo(Articolo $articolo): string
+    {
+        return self::MODULI[$articolo->getTipo()][1] ?? ucfirst($articolo->getTipo());
+    }
 
     /**
      * Public URL of a cover image: a full URL is kept as it is, a file name

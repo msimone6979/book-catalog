@@ -2,6 +2,8 @@
 
 namespace App\Web;
 
+use App\Anagrafica\AziendaAnagrafica;
+use App\Anagrafica\PersonaAnagrafica;
 use App\Modulo\Modulo;
 use App\View\ViewFactory;
 use entities\Articolo;
@@ -100,6 +102,10 @@ final class PaginaScheda
                 'errore' => $errore,
                 'persone' => self::persone(),
                 'aziende' => self::aziende(),
+                // Quick-add popups for people and companies
+                'url_aggiungi' => Url::to('anagrafiche/aggiungi.php'),
+                'campi_persona' => (new PersonaAnagrafica())->campi(),
+                'campi_azienda' => (new AziendaAnagrafica())->campi(),
             ]);
             return;
         }
