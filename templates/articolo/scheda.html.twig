@@ -1,0 +1,71 @@
+{#
+ # Generic detail page of an article, shared by the catalog modules.
+ #
+ # campi   {etichetta: valore}: empty values are left out
+ #}
+{% extends 'layout/base.html.twig' %}
+
+{% block title %}{{ titolo }}{% endblock %}
+
+{% block content %}
+{% include 'partials/_messaggio.html.twig' %}
+
+<ol class="breadcrumb">
+   <li class="breadcrumb-item"><a href="{{ pagina }}{% if is_wish %}?isWish=1{% endif %}">{{ is_wish ? 'Lista dei desideri' : 'Elenco' }}</a></li>
+   <li class="breadcrumb-item active">{{ titolo }}</li>
+</ol>
+
+<div class="row">
+   <div class="col-md-12 col-sm-12">
+      <div class="x_panel">
+         <div class="x_title">
+            <h2>{{ titolo }}{% if sottotitolo %} <small>{{ sottotitolo }}</small>{% endif %}</h2>
+            <ul class="nav navbar-right panel_toolbox">
+               {% if is_wish %}
+               <li>
+                  <form method="post" action="{{ scheda }}?action=buy&amp;id={{ id }}" style="display: inline">
+                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                     <button type="submit" class="btn btn-round btn-success"><i class="fa fa-shopping-cart"></i> Acquistato</button>
+                  </form>
+               </li>
+               {% endif %}
+               <li><a href="{{ scheda }}?action=edit&amp;id={{ id }}" class="btn btn-round btn-warning" style="color: #fff"><i class="fa fa-edit"></i> Modifica</a></li>
+               <li>
+                  <form method="post" action="{{ scheda }}?action=delete&amp;id={{ id }}" style="display: inline" onsubmit="return confirm('Eliminare questo {{ nome_articolo }}?');">
+                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                     <button type="submit" class="btn btn-round btn-danger"><i class="fa fa-trash"></i> Elimina</button>
+                  </form>
+               </li>
+            </ul>
+            <div class="clearfix"></div>
+         </div>
+         <div class="x_content">
+            <div class="row">
+               <div class="col-md-3 col-sm-4 col-xs-12 text-center">
+                  {% if immagine %}
+                  <img src="{{ immagine }}" alt="" class="img-responsive img-thumbnail">
+                  {% else %}
+                  <i class="fa fa-picture-o fa-5x text-muted"></i>
+                  {% endif %}
+               </div>
+               <div class="col-md-9 col-sm-8 col-xs-12">
+                  <table class="table">
+                     <tbody>
+                        {% for etichetta, valore in campi %}
+                        {% if valore is not same as(null) and valore is not same as('') %}
+                        <tr><th style="width: 200px">{{ etichetta }}</th><td>{{ valore }}</td></tr>
+                        {% endif %}
+                        {% endfor %}
+                     </tbody>
+                  </table>
+                  {% if descrizione %}
+                  <h4>Descrizione</h4>
+                  <p style="white-space: pre-line">{{ descrizione }}</p>
+                  {% endif %}
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+</div>
+{% endblock %}

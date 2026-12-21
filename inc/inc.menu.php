@@ -29,6 +29,9 @@
                   <a href="volumi.php"><i class="fa fa-book"></i>Volumi</a>
                </li>
                <li>
+                  <a href="film.php"><i class="fa fa-film"></i>Film</a>
+               </li>
+               <li>
                   <a href="wish.php"><i class="fa fa-shopping-cart"></i>Lista dei desideri</a>
                </li>
             </ul>
