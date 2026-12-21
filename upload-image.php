@@ -1,57 +1,50 @@
 <?php
-session_start();
-require_once 'inc/inc.conf.php';
-// isUserAuthenticated();
+session_start(['read_and_close' => true]);
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/inc/inc.func.php';
+require_once __DIR__ . '/inc/inc.conf.php';
+
+use App\Upload\CoverImageValidator;
+use App\Upload\InvalidUploadException;
 
 header('Content-Type: application/json');
 
-
-// Inserimento logo
-
-if (isset($_FILES["immagine"]["name"])) {
-    $upload_result = $_FILES["immagine"]["error"];
-
-    if ($upload_result > 0) {
-        switch ($upload_result) {
-            case UPLOAD_ERR_NO_FILE:
-                echo "{\"error\": \"Hai dimenticato di inserire il logo, riprova.\"}";
-                break;
-            default:
-                echo "{\"error\": \"Errore in fase di caricamento dell'immagine.\"}";
-                break;
-        }
-        die;
-    }
-    $name = filter_var($_FILES["immagine"]["name"], FILTER_SANITIZE_STRING);
-    $temp = explode(".", strtolower($name));
-    $extension = end($temp);
-
-    if ($_FILES["immagine"]["size"] > MAX_FILE_MB * 1000000) {
-        // superato il limite della dimensione massima del file
-        echo "{\"error\": \"La dimensione massima del file &egrave; " . MAX_FILE_MB . "MB.\"}";
-        die;
-    }
-
-    $data = array();
-    $data['immagine'] = $name;
-    $path = IMG_PATH_ROOT . "/copertine/";
-
-    try {
-        date_default_timezone_set('UTC');
-        $now = date("Y-m-d H:i:s");
-        if (!mkdir($path . $now, 0777, true)) {
-            die('Failed to create folders...');
-        }
-
-        move_uploaded_file($_FILES["immagine"]["tmp_name"], $path . $now . "/" . $name);
-    } catch (Exception $e) {
-        echo "Error";
-    }
-    copy($path . $now . "/" . $name, $path . $name);
-    unlink($path . $now . "/" . $name);
-    rmdir($path . $now);
-
-    echo "{\"success\": \"File caricato correttamente.\"}";
-} else {
-    echo "{\"error\": \"Errore in fase di caricamento dell'immagine.\"}";
+function uploadResponse(int $status, array $body): never
+{
+    http_response_code($status);
+    echo json_encode($body);
+    exit;
 }
+
+if (!isUserLoggedIn()) {
+    uploadResponse(401, ['error' => 'Sessione scaduta: effettua di nuovo il login.']);
+}
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_FILES['immagine']) || !is_array($_FILES['immagine'])) {
+    uploadResponse(400, ['error' => "Errore in fase di caricamento dell'immagine."]);
+}
+
+$file = $_FILES['immagine'];
+
+// The cover field accepts a single file
+if (is_array($file['name'])) {
+    uploadResponse(400, ['error' => 'Puoi caricare una sola immagine alla volta.']);
+}
+
+try {
+    $name = (new CoverImageValidator(MAX_FILE_MB * 1000000))->validate($file);
+} catch (InvalidUploadException $e) {
+    // Status 200 so the upload widget shows the message instead of a generic error
+    uploadResponse(200, ['error' => $e->getMessage()]);
+}
+
+$directory = IMG_PATH_ROOT . '/copertine';
+if (!is_dir($directory) && !mkdir($directory, 0755, true)) {
+    uploadResponse(500, ['error' => "Errore in fase di salvataggio dell'immagine."]);
+}
+
+if (!move_uploaded_file($file['tmp_name'], $directory . '/' . $name)) {
+    uploadResponse(500, ['error' => "Errore in fase di salvataggio dell'immagine."]);
+}
+
+uploadResponse(200, ['success' => 'File caricato correttamente.']);
