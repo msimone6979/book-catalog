@@ -1,0 +1,95 @@
+# book-catalog
+
+Applicazione PHP per la gestione di un catalogo di articoli: libri oggi, film e
+album musicali in arrivo. Una sola applicazione con un nucleo comune (login,
+utenti, API, wishlist, layout) e un modulo per tipo di articolo.
+
+## Lingua
+
+- Con Matteo si parla in italiano.
+- Codice, commenti nel codice, messaggi di commit e titoli delle PR in inglese.
+- Il dominio resta in italiano (`Articolo`, `Volume`, `Persona`, `Azienda`...):
+  non tradurre i nomi di entità, tabelle e route esistenti.
+
+## Stack
+
+- PHP 8.2 (`config.platform.php` in `composer.json`), MySQL/MariaDB.
+- Doctrine ORM 2.20 con attributi PHP 8 (`#[ORM\...]`), niente annotazioni.
+- Doctrine Migrations per lo schema: mai `orm:schema-tool:update`.
+- Slim 4 per le API in `public/index.php`, Twig 3 per le pagine.
+- PHPUnit 9 per i test.
+
+## Struttura
+
+| Percorso | Contenuto |
+|---|---|
+| `entities/` | Entità Doctrine (namespace `entities\`) |
+| `repository/` | Repository, inclusi con `require_once` |
+| `src/` | Codice nuovo, namespace `App\` (PSR-4): auth, middleware, API, view |
+| `public/index.php` | App Slim con tutte le route API |
+| `templates/` | Template Twig; il layout comune è `layout/base.html.twig` |
+| `migrations/` | Migrazioni Doctrine (namespace `Migrations\`) |
+| `tests/` | Test PHPUnit |
+| `bin/console` | Console unica Doctrine ORM + Migrations |
+| `*.php` nella radice | Pagine legacy, da migrare a Twig modulo per modulo |
+| `inc/inc.conf.php` | Configurazione locale, non versionata (copiare `inc.conf-sample.php`) |
+
+## Modello dati
+
+- `Articolo` è la base astratta in Class Table Inheritance (`JOINED`): dati
+  comuni nella tabella `articolo`, colonna discriminante `tipo`, titolo unico
+  per tipo. `Volume` eredita da `Articolo`; `Film` e `Album` seguiranno.
+- `Persona` (autori, registi, artisti...) è collegata agli articoli tramite
+  `ArticoloPersona` con un `RuoloPersona`: più persone per articolo, ognuna col
+  suo ruolo.
+- `Azienda`: case editrici, etichette, case di produzione.
+- Il catalogo è condiviso tra gli utenti; la wishlist è per utente.
+
+## Comandi
+
+```bash
+composer install
+php bin/console migrations:migrate          # crea/aggiorna lo schema
+php bin/console migrations:diff             # dopo aver cambiato le entità
+php bin/console orm:validate-schema
+php fill-database.php && php create-utente.php   # dati di prova (msimone / password)
+./vendor/bin/phpunit --colors tests
+php -S 127.0.0.1:8000                       # server di sviluppo
+```
+
+I test usano il database configurato in `inc/inc.conf.php`: ogni test apre una
+transazione e la annulla alla fine, quindi non deve lasciare dati.
+
+## Workflow Git
+
+- `master` è il ramo di produzione, `develop` quello di integrazione.
+- Ogni intervento ha il suo branch da `develop` (`feat/...`, `fix/...`,
+  `chore/...`, `refactor/...`, `test/...`) e torna su `develop` con una PR.
+- Commit in Conventional Commits, piccoli e separati per argomento.
+- Push e PR solo quando Matteo lo chiede. Il merge lo fa sempre Matteo.
+- Nella descrizione della PR: cosa cambia, come è stato testato, e i passi da
+  fare sul Mac dopo il pull (`composer dump-autoload`, `migrations:migrate`...).
+
+## Regole
+
+- Ogni modifica alle entità ha la sua migrazione, verificata in salita e in
+  discesa (`migrations:migrate prev`).
+- Non versionare `vendor/`, `node_modules/`, `inc/inc.conf.php`, proxy Doctrine,
+  cache Twig o file di debug come `phpinfo()`.
+- Le route API sotto `/public/` passano da `AuthenticationMiddleware`: le nuove
+  route non vanno escluse. L'utente corrente è in `$request->getAttribute('user')`.
+- Password solo con `password_hash()` / `password_verify()`, mai nelle risposte JSON.
+- Campi di ordinamento e filtri che arrivano dall'URL vanno limitati a una lista
+  di valori ammessi.
+- Output nei template sempre escapato (Twig lo fa di default: niente `|raw` su
+  dati dell'utente).
+- Nell'ambiente cloud Packagist può essere bloccato: se `composer require`
+  fallisce, chiedere a Matteo di installare il pacchetto dal Mac e fare push
+  di `composer.json` e `composer.lock`.
+
+## Agenti
+
+- `developer` (`.claude/agents/developer.md`): implementa funzionalità e
+  correzioni sul branch dell'intervento.
+- `tester` (`.claude/agents/tester.md`): scrive ed esegue test, prova API e
+  pagine, e riporta i problemi senza toccare il codice di produzione.
