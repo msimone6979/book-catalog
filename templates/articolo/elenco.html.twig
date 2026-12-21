@@ -3,6 +3,7 @@
  #
  # pagina, scheda    URL of this page and of the detail page
  # nome_articolo     "film", "volume"... used in the messages
+ # nome_con_articolo "il film", "l'album"... used in the messages
  # filtri            [{nome, etichetta, valore, opzioni?, tipo?}]
  # colonne           [{etichetta, campo?}]: columns with a campo can be sorted
  # righe             [{id, immagine, celle}]
@@ -107,7 +108,7 @@
                      <td style="white-space: nowrap">
                         <a href="{{ scheda }}?id={{ riga.id }}" class="btn btn-success btn-sm" title="Apri"><i class="fa fa-search"></i></a>
                         <a href="{{ scheda }}?action=edit&amp;id={{ riga.id }}" class="btn btn-warning btn-sm" title="Modifica"><i class="fa fa-edit"></i></a>
-                        <form method="post" action="{{ scheda }}?action=delete&amp;id={{ riga.id }}" style="display: inline" onsubmit="return confirm('Eliminare il {{ nome_articolo }} selezionato?');">
+                        <form method="post" action="{{ scheda }}?action=delete&amp;id={{ riga.id }}" style="display: inline" onsubmit="return confirm('Eliminare {{ nome_con_articolo|e('js') }} selezionato?');">
                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                            <button type="submit" class="btn btn-danger btn-sm" title="Elimina"><i class="fa fa-trash"></i></button>
                         </form>

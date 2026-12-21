@@ -31,7 +31,7 @@
                {% endif %}
                <li><a href="{{ scheda }}?action=edit&amp;id={{ id }}" class="btn btn-round btn-warning" style="color: #fff"><i class="fa fa-edit"></i> Modifica</a></li>
                <li>
-                  <form method="post" action="{{ scheda }}?action=delete&amp;id={{ id }}" style="display: inline" onsubmit="return confirm('Eliminare questo {{ nome_articolo }}?');">
+                  <form method="post" action="{{ scheda }}?action=delete&amp;id={{ id }}" style="display: inline" onsubmit="return confirm('Eliminare questo {{ nome_articolo|e('js') }}?');">
                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                      <button type="submit" class="btn btn-round btn-danger"><i class="fa fa-trash"></i> Elimina</button>
                   </form>

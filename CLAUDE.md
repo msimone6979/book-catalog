@@ -31,8 +31,12 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `migrations/` | Migrazioni Doctrine (namespace `Migrations\`) |
 | `tests/` | Test PHPUnit |
 | `bin/console` | Console unica Doctrine ORM + Migrations |
-| `*.php` nella radice | Pagine; le legacy (Libri) sono da migrare a Twig modulo per modulo, le nuove (`film.php`, `album.php` e le rispettive `*_item.php`) usano Twig |
+| `film/`, `musica/` | Pagine dei moduli: `index.php` (elenco) e `scheda.php` (scheda, nuovo, modifica), di poche righe |
+| `src/Modulo/` | Una classe per modulo (`FilmModulo`, `AlbumModulo`): filtri, colonne, campi della scheda, caricamento e salvataggio |
+| `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `Url` (indirizzi dalla radice dell'app) |
+| `*.php` nella radice | Login, dashboard e pagine legacy (Libri, Autori, Case editrici, Lista dei desideri), da spostare nelle cartelle dei moduli |
 | `templates/articolo/` | Template generici di elenco, scheda e modifica, riusati da ogni modulo |
+| `templates/<modulo>/` | Solo `modifica.html.twig` con i campi specifici del modulo |
 | `inc/inc.conf.php` | Configurazione locale, non versionata (copiare `inc.conf-sample.php`) |
 
 ## Modello dati
@@ -89,6 +93,9 @@ transazione e la annulla alla fine, quindi non deve lasciare dati.
 - PHPStan deve passare senza errori e senza baseline: gli errori si correggono
   nel codice. Gli script che usano Doctrine prendono l'entity manager da
   `App\Database\Database::entityManager()` invece della variabile globale.
+- Le pagine dei moduli stanno in una cartella per modulo e iniziano con
+  `require_once __DIR__ . '/../inc/inc.pagina.php'`. Link e asset nei template
+  passano da `url('percorso/dalla/radice')`, mai percorsi relativi.
 - Password solo con `password_hash()` / `password_verify()`, mai nelle risposte JSON.
 - Campi di ordinamento e filtri che arrivano dall'URL vanno limitati a una lista
   di valori ammessi.

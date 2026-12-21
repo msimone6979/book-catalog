@@ -7,11 +7,11 @@
          <ul class="navbar-right">
             <li class="nav-item dropdown" style="padding-right: 15px;">
                <a href="javascript:;" class="user-profile dropdown-toggle" aria-haspopup="true" id="navbarDropdown" data-toggle="dropdown" aria-expanded="false">
-                  <img src="images/img.jpg" alt="">{{ current_user ? current_user.nome ~ ' ' ~ current_user.cognome }} <span class="fa fa-chevron-down"></span>
+                  <img src="{{ url('images/img.jpg') }}" alt="">{{ current_user ? current_user.nome ~ ' ' ~ current_user.cognome }} <span class="fa fa-chevron-down"></span>
                </a>
                <div class="dropdown-menu dropdown-usermenu pull-right" aria-labelledby="navbarDropdown">
                   <a class="dropdown-item disabled" href="#"><i class="fa fa-user pull-right"></i> Profilo</a>
-                  <a class="dropdown-item" href="logout.php"><i class="fa fa-sign-out pull-right"></i> Log Out</a>
+                  <a class="dropdown-item" href="{{ url('logout.php') }}"><i class="fa fa-sign-out pull-right"></i> Log Out</a>
                </div>
             </li>
          </ul>
