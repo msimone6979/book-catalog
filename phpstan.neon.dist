@@ -23,18 +23,16 @@ parameters:
         - bin/console
         - inc
         - bootstrap.php
+        - film
+        - musica
         - migrations.php
         - authenticate.php
-        - album.php
-        - album_item.php
         - autori.php
         - autori-item.php
         - casa-editrice.php
         - casa-editrice-item.php
         - create-utente.php
         - dashboard.php
-        - film.php
-        - film_item.php
         - fill-database.php
         - index.php
         - login.php
