@@ -1,0 +1,73 @@
+{#
+ # Profile of the logged in user: summary, personal data and password.
+ #
+ # valori   nome, cognome, username shown in the form
+ # errori   {dati?, password?}: error of the form just sent
+ # desideri number of articles in the wish list
+ #}
+{% extends 'layout/base.html.twig' %}
+{% import 'articolo/_campi.html.twig' as form %}
+
+{% block title %}Profilo{% endblock %}
+
+{% block content %}
+{% include 'partials/_messaggio.html.twig' %}
+
+<div class="row">
+   <div class="col-md-4 col-sm-12 col-xs-12">
+      <div class="x_panel">
+         <div class="x_content text-center">
+            <img src="{{ url('images/img.jpg') }}" alt="" class="img-circle" style="width: 120px">
+            <h3>{{ current_user.nome }} {{ current_user.cognome }}</h3>
+            <p class="text-muted"><i class="fa fa-user"></i> {{ current_user.username }}</p>
+            <p><a href="{{ url('desideri/') }}"><i class="fa fa-heart"></i> {{ desideri }} {{ desideri == 1 ? 'articolo' : 'articoli' }} nella lista dei desideri</a></p>
+            {% if aggiornato %}<p class="text-muted"><small>Ultima modifica al profilo: {{ aggiornato|date('d/m/Y H:i') }}</small></p>{% endif %}
+         </div>
+      </div>
+   </div>
+
+   <div class="col-md-8 col-sm-12 col-xs-12">
+      <div class="x_panel">
+         <div class="x_title">
+            <h2>Dati personali</h2>
+            <div class="clearfix"></div>
+         </div>
+         <div class="x_content">
+            {% if errori.dati is defined %}<div class="alert alert-danger" role="alert">{{ errori.dati }}</div>{% endif %}
+            <form method="post" class="form-horizontal form-label-left" action="{{ pagina }}?action=dati">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+               {{ form.testo('nome', 'Nome *', valori.nome, 'text', 'required maxlength="255" autocomplete="given-name"') }}
+               {{ form.testo('cognome', 'Cognome *', valori.cognome, 'text', 'required maxlength="255" autocomplete="family-name"') }}
+               {{ form.testo('username', 'Username *', valori.username, 'text', 'required maxlength="255" autocomplete="username"') }}
+               <div class="form-group">
+                  <div class="col-md-7 col-sm-9 col-md-offset-3 col-sm-offset-3">
+                     <button type="submit" class="btn btn-success"><i class="fa fa-save"></i> Salva</button>
+                  </div>
+               </div>
+            </form>
+         </div>
+      </div>
+
+      <div class="x_panel">
+         <div class="x_title">
+            <h2>Cambia password</h2>
+            <div class="clearfix"></div>
+         </div>
+         <div class="x_content">
+            {% if errori.password is defined %}<div class="alert alert-danger" role="alert">{{ errori.password }}</div>{% endif %}
+            <form method="post" class="form-horizontal form-label-left" action="{{ pagina }}?action=password">
+               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+               {{ form.testo('password_attuale', 'Password attuale *', '', 'password', 'required autocomplete="current-password"') }}
+               {{ form.testo('password_nuova', 'Nuova password *', '', 'password', 'required autocomplete="new-password" minlength="' ~ password_min ~ '"') }}
+               {{ form.testo('password_conferma', 'Ripeti la nuova password *', '', 'password', 'required autocomplete="new-password" minlength="' ~ password_min ~ '"') }}
+               <div class="form-group">
+                  <div class="col-md-7 col-sm-9 col-md-offset-3 col-sm-offset-3">
+                     <button type="submit" class="btn btn-success"><i class="fa fa-lock"></i> Cambia password</button>
+                  </div>
+               </div>
+            </form>
+         </div>
+      </div>
+   </div>
+</div>
+{% endblock %}

@@ -19,10 +19,7 @@ if ($user === null) {
 // Prevent session fixation
 session_regenerate_id(true);
 
-$_SESSION['user']['nome'] = $user->getNome();
-$_SESSION['user']['cognome'] = $user->getCognome();
-$_SESSION['user']['username'] = $user->getUsername();
-$_SESSION['user']['id'] = $user->getId();
+\App\Web\UtenteCorrente::imposta($user);
 
 header("Location: ./dashboard.php");
 exit;
