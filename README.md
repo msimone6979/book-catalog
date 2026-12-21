@@ -59,6 +59,18 @@ php bin/console migrations:diff
 ./vendor/bin/phpunit --colors tests
 ```
 
+## End-to-end tests
+
+The main paths of the pages (login, articles, popups, wish list, profile) run in
+a real browser with Playwright. They need `inc/inc.conf.php` and a migrated
+database, and delete the data they create.
+
+```
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
 ## Test coverage
 
 ```
