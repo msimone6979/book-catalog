@@ -69,6 +69,9 @@ transazione e la annulla alla fine, quindi non deve lasciare dati.
 - Ogni intervento ha il suo branch da `develop` (`feat/...`, `fix/...`,
   `chore/...`, `refactor/...`, `test/...`) e torna su `develop` con una PR.
 - Commit in Conventional Commits, piccoli e separati per argomento.
+- GitHub Actions (`.github/workflows/tests.yml`) esegue su ogni PR e push su
+  `develop`/`master` le suite `unit` e `database` con PHP 8.2 e MariaDB 11,
+  dopo `migrations:migrate`, `orm:validate-schema` e i dati di prova.
 - Push e PR solo quando Matteo lo chiede. Il merge lo fa sempre Matteo.
 - Nella descrizione della PR: cosa cambia, come è stato testato, e i passi da
   fare sul Mac dopo il pull (`composer dump-autoload`, `migrations:migrate`...).
