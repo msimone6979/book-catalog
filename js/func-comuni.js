@@ -48,3 +48,12 @@ function getImagePath(img, imgUrlBase) {
   }
   return imageUrl;
 }
+/**
+ * Redirect to the login page when an API call is rejected because the
+ * session has expired (HTTP 401).
+ */
+$(document).off("ajaxError.auth").on("ajaxError.auth", function (event, jqXHR) {
+  if (jqXHR.status === 401) {
+    window.location.href = "login.php?e=2";
+  }
+});

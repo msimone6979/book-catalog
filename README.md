@@ -31,3 +31,13 @@ them at once run:
 ```
 php bin/hash-passwords.php
 ```
+
+## API authentication
+
+All routes under `/public/` (except `/public/`) require an authenticated user;
+unauthenticated requests get `401 {"error":"Autenticazione richiesta"}`.
+
+Authentication is handled by `App\Middleware\AuthenticationMiddleware`, which
+tries a list of `App\Auth\Authenticator` implementations in order. The web pages
+use `SessionAuthenticator` (PHP session created at login); a token based
+authenticator can be added for the mobile app.
