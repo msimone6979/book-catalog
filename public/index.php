@@ -104,13 +104,16 @@ $app->get('/volume/list[/{orderFiel}[/{sort}]]', function (Request $request, Res
     $volumi = (new VolumeRepository())->getList(
         $args['sort'] ?? null,
         $args['orderFiel'] ?? null,
-        param($params, 'titolo'),
-        param($params, 'genere'),
-        param($params, 'anno'),
-        param($params, 'nome'),
-        param($params, 'cognome'),
-        param($params, 'nazionalita'),
-        param($params, 'isWish', false)
+        [
+            'titolo' => param($params, 'titolo'),
+            'genere' => param($params, 'genere'),
+            'anno' => param($params, 'anno'),
+            'autore' => param($params, 'autore'),
+            'nome' => param($params, 'nome'),
+            'cognome' => param($params, 'cognome'),
+            'nazionalita' => param($params, 'nazionalita'),
+            'isWish' => param($params, 'isWish', false),
+        ]
     );
 
     return json($response, CatalogoNormalizer::collection($volumi, [CatalogoNormalizer::class, 'volume']));

@@ -94,10 +94,33 @@ final class VolumeTest extends TestCase
         $this->em->persist($this->newVolume('Volume escluso'));
         $this->em->flush();
 
-        $list = (new VolumeRepository())->getList(null, null, null, null, null, null, 'Zzyzx');
+        $list = (new VolumeRepository())->getList(null, null, ['cognome' => 'Zzyzx']);
 
         $this->assertCount(1, $list);
         $this->assertSame('Volume filtrato', $list[0]->getTitolo());
+    }
+
+    public function testFilterByAuthorFullName(): void
+    {
+        $autore = (new Persona())->setNome('Nomeprova')->setCognome('Qwxyz');
+        $this->em->persist($autore);
+        $this->em->persist($this->newVolume('Volume per nome completo')->addPersona($autore, RuoloPersona::AUTORE));
+        $this->em->persist($this->newVolume('Volume senza autore'));
+        $this->em->flush();
+
+        $list = (new VolumeRepository())->getList(null, null, ['autore' => 'Nomeprova Qwx']);
+
+        $this->assertCount(1, $list);
+        $this->assertSame('Volume per nome completo', $list[0]->getTitolo());
+    }
+
+    public function testDuplicateTitleIsADomainError(): void
+    {
+        $this->em->persist($this->newVolume('Volume doppio'));
+        $this->em->flush();
+
+        $this->expectException(\DomainException::class);
+        (new VolumeRepository())->save($this->newVolume('Volume doppio'));
     }
 
     public function testUnsafeOrderFieldIsIgnored(): void
