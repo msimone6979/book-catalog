@@ -7,6 +7,8 @@ use entities\Autore;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Factory\AppFactory;
+use App\Auth\SessionAuthenticator;
+use App\Middleware\AuthenticationMiddleware;
 
 require __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../repository/VolumeRepository.php';
@@ -16,6 +18,14 @@ require_once __DIR__ . '/../repository/AutoreRepository.php';
 
 $app = AppFactory::create();
 $app->setBasePath("/public");
+
+// Every API route requires an authenticated user, except the public paths
+$app->add(new AuthenticationMiddleware(
+    $app->getResponseFactory(),
+    [new SessionAuthenticator()],
+    ['/'],
+    $app->getBasePath()
+));
 
 $app->get('/', function (Request $request, Response $response, $args) {
     $response->getBody()->write("Hello world!");
