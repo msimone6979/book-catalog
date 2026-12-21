@@ -35,3 +35,6 @@ info.php
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# PHPUnit
+.phpunit.result.cache

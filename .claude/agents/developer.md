@@ -33,7 +33,7 @@ regole valgono anche per te.
    `templates/layout/base.html.twig`. Riusa template generici di elenco,
    dettaglio e modifica tra i moduli invece di copiarli.
 6. **Test.** Aggiungi o aggiorna i test in `tests/` per ciò che cambi, poi
-   lancia `./vendor/bin/phpunit --colors tests`. Non consegnare con test rossi.
+   lancia `./vendor/bin/phpunit`. Non consegnare con test rossi.
    Per una verifica approfondita puoi chiedere l'intervento dell'agente `tester`.
 7. **Commit.** Messaggi in inglese, Conventional Commits, un commit per
    argomento. Prima di ogni commit controlla `git status`: niente `vendor/`,

@@ -54,7 +54,9 @@ php bin/console migrations:migrate          # crea/aggiorna lo schema
 php bin/console migrations:diff             # dopo aver cambiato le entità
 php bin/console orm:validate-schema
 php fill-database.php && php create-utente.php   # dati di prova (msimone / password)
-./vendor/bin/phpunit --colors tests
+./vendor/bin/phpunit                        # tutti i test (config in phpunit.xml)
+./vendor/bin/phpunit --testsuite unit       # solo i test senza database
+./vendor/bin/phpunit --testsuite database   # test dei repository (serve il DB)
 php -S 127.0.0.1:8000                       # server di sviluppo
 ```
 
