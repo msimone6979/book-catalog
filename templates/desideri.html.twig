@@ -43,16 +43,18 @@
                      <td>{{ riga.persone ?? '-' }}</td>
                      <td>{{ riga.anno ?? '-' }}</td>
                      <td class="text-right">{{ riga.prezzo is not null ? riga.prezzo|number_format(2, ',', '.') ~ ' €' : '-' }}</td>
-                     <td style="white-space: nowrap">
+                     <td>
+                        <div style="display: flex">
                         <a href="{{ riga.url }}" class="btn btn-success btn-sm" title="Apri"><i class="fa fa-search"></i></a>
-                        <form method="post" action="{{ riga.scheda }}?action=buy&amp;id={{ riga.id }}" style="display: inline">
+                        <form method="post" action="{{ riga.scheda }}?action=buy&amp;id={{ riga.id }}">
                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                            <button type="submit" class="btn btn-primary btn-sm" title="{{ riga.in_catalogo ? 'Acquistato: togli dalla lista' : 'Acquistato: sposta nel catalogo' }}"><i class="fa fa-shopping-cart"></i></button>
                         </form>
-                        <form method="post" action="{{ riga.scheda }}?action=unwish&amp;id={{ riga.id }}" style="display: inline"{% if riga.ultimo %} onsubmit="return confirm('Nessun altro lo desidera e non è in catalogo: verrà eliminato. Continuare?');"{% endif %}>
+                        <form method="post" action="{{ riga.scheda }}?action=unwish&amp;id={{ riga.id }}"{% if riga.ultimo %} onsubmit="return confirm('Nessun altro lo desidera e non è in catalogo: verrà eliminato. Continuare?');"{% endif %}>
                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                            <button type="submit" class="btn btn-danger btn-sm" title="Togli dalla lista"><i class="fa fa-times"></i></button>
                         </form>
+                        </div>
                      </td>
                   </tr>
                   {% endfor %}
