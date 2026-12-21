@@ -82,7 +82,7 @@ final class FilmTest extends TestCase
         $list = (new FilmRepository())->getList(null, null, ['titolo' => 'Titolo in comune']);
 
         $this->assertCount(1, $list);
-        $this->assertInstanceOf(Film::class, $list[0]);
+        $this->assertSame('film', $list[0]->getTipo());
     }
 
     public function testFilterByDirectorAndActor(): void
@@ -120,8 +120,11 @@ final class FilmTest extends TestCase
 
     public function testUnsafeSortAndUnknownSupportoAreIgnored(): void
     {
+        $this->em->persist($this->newFilm('Film con filtri ignorati'));
+        $this->em->flush();
+
         $list = (new FilmRepository())->getList('DESC; DROP TABLE film', 'titolo, (SELECT 1)', ['supporto' => "' OR 1=1"]);
-        $this->assertIsArray($list);
+        $this->assertNotEmpty($list);
     }
 
     public function testDuplicateTitleIsReported(): void

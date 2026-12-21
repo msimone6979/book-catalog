@@ -15,6 +15,6 @@ final class PersonaTest extends TestCase
 
     public function testUnknownOrderFieldFallsBackToName(): void
     {
-        $this->assertIsArray((new PersonaRepository())->getList('ASC', 'nome; DROP TABLE persona'));
+        $this->assertNotEmpty((new PersonaRepository())->getList('ASC', 'nome; DROP TABLE persona'));
     }
 }

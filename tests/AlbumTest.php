@@ -84,7 +84,7 @@ final class AlbumTest extends TestCase
         $list = (new AlbumRepository())->getList(null, null, ['titolo' => 'Titolo in comune']);
 
         $this->assertCount(1, $list);
-        $this->assertInstanceOf(Album::class, $list[0]);
+        $this->assertSame('album', $list[0]->getTipo());
     }
 
     public function testFilterByArtistAndComposer(): void
@@ -122,8 +122,11 @@ final class AlbumTest extends TestCase
 
     public function testUnsafeSortAndUnknownSupportoAreIgnored(): void
     {
+        $this->em->persist($this->newAlbum('Album con filtri ignorati'));
+        $this->em->flush();
+
         $list = (new AlbumRepository())->getList('DESC; DROP TABLE album', 'titolo, (SELECT 1)', ['supporto' => "' OR 1=1"]);
-        $this->assertIsArray($list);
+        $this->assertNotEmpty($list);
     }
 
     public function testDuplicateTitleIsReported(): void

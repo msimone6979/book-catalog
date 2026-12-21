@@ -11,7 +11,10 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/bootstrap.php';
 
+use App\Database\Database;
 use entities\Utente;
+
+$entityManager = Database::entityManager();
 
 $u = new Utente();
 $u->setNome('Matteo');
@@ -20,7 +23,7 @@ $u->setUsername('msimone');
 $u->setPassword('password');
 $u->setLivello(1);
 
-$entity_manager->persist($u);
-$entity_manager->flush();
+$entityManager->persist($u);
+$entityManager->flush();
 
 echo "Utente creato: msimone\n";

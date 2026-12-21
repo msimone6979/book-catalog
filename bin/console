@@ -12,6 +12,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/../bootstrap.php';
 
+use App\Database\Database;
 use Doctrine\Migrations\Configuration\EntityManager\ExistingEntityManager;
 use Doctrine\Migrations\Configuration\Migration\ConfigurationArray;
 use Doctrine\Migrations\DependencyFactory;
@@ -20,15 +21,17 @@ use Doctrine\ORM\Tools\Console\ConsoleRunner as OrmConsoleRunner;
 use Doctrine\ORM\Tools\Console\EntityManagerProvider\SingleManagerProvider;
 use Symfony\Component\Console\Application;
 
+$entityManager = Database::entityManager();
+
 $dependencyFactory = DependencyFactory::fromEntityManager(
     new ConfigurationArray(require __DIR__ . '/../migrations.php'),
-    new ExistingEntityManager($entity_manager)
+    new ExistingEntityManager($entityManager)
 );
 
 $cli = new Application('book-catalog console');
 $cli->setCatchExceptions(true);
 
-OrmConsoleRunner::addCommands($cli, new SingleManagerProvider($entity_manager));
+OrmConsoleRunner::addCommands($cli, new SingleManagerProvider($entityManager));
 MigrationsConsoleRunner::addCommands($cli, $dependencyFactory);
 
 $cli->run();

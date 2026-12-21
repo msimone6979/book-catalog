@@ -7,6 +7,7 @@ require_once 'repository/PersonaRepository.php';
 require_once 'repository/AziendaRepository.php';
 
 use App\Catalogo\AlbumData;
+use App\Database\Database;
 use App\View\ViewFactory;
 use App\Web\Csrf;
 use App\Web\ImageUpload;
@@ -58,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dati['immagine'] = $album?->getImmagine();
             }
 
-            $album = (new AlbumData($entity_manager))->fill($album ?? new Album(), $dati);
+            $album = (new AlbumData(Database::entityManager()))->fill($album ?? new Album(), $dati);
             $action === 'new' ? $repository->save($album) : $repository->update($album);
 
             Pagine::messaggio('Album salvato');

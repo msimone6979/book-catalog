@@ -97,16 +97,22 @@ final class AuthenticationMiddlewareTest extends TestCase
         return $middleware->process($request, $handler ?? $this->handler());
     }
 
-    private function handler(): RequestHandlerInterface
+    private function handler(): RecordingRequestHandler
     {
-        return new class implements RequestHandlerInterface {
-            public ?ServerRequestInterface $request = null;
+        return new RecordingRequestHandler();
+    }
+}
 
-            public function handle(ServerRequestInterface $request): ResponseInterface
-            {
-                $this->request = $request;
-                return (new ResponseFactory())->createResponse(200);
-            }
-        };
+/**
+ * Answers 200 and keeps the request it received, to check what the middleware passed on.
+ */
+final class RecordingRequestHandler implements RequestHandlerInterface
+{
+    public ?ServerRequestInterface $request = null;
+
+    public function handle(ServerRequestInterface $request): ResponseInterface
+    {
+        $this->request = $request;
+        return (new ResponseFactory())->createResponse(200);
     }
 }

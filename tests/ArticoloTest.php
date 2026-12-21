@@ -27,7 +27,6 @@ final class ArticoloTest extends TestCase
     {
         $volume = new Volume();
 
-        $this->assertInstanceOf(\entities\Articolo::class, $volume);
         $this->assertSame('volume', $volume->getTipo());
     }
 
@@ -120,7 +119,6 @@ final class ArticoloTest extends TestCase
     {
         $film = new Film();
 
-        $this->assertInstanceOf(\entities\Articolo::class, $film);
         $this->assertSame('film', $film->getTipo());
     }
 
@@ -196,7 +194,6 @@ final class ArticoloTest extends TestCase
     {
         $album = new Album();
 
-        $this->assertInstanceOf(\entities\Articolo::class, $album);
         $this->assertSame('album', $album->getTipo());
     }
 

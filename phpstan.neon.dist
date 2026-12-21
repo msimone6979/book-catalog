@@ -1,13 +1,16 @@
 # PHPStan configuration. Extensions (Doctrine, PHPUnit) are loaded by
-# phpstan/extension-installer. Errors that already existed when PHPStan was
-# introduced are listed in phpstan-baseline.neon: fix them over time and
-# regenerate the baseline, never add new code to it.
-includes:
-    - phpstan-baseline.neon
+# phpstan/extension-installer. The code has no known errors: fix new ones
+# instead of adding a baseline.
 
 parameters:
     level: 5
     phpVersion: 80200
+
+    # Settings each developer changes in inc/inc.conf.php: do not assume the
+    # values of inc/inc.conf-sample.php
+    dynamicConstantNames:
+        - DEBUG
+        - MODE
 
     paths:
         - src

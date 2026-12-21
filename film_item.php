@@ -7,6 +7,7 @@ require_once 'repository/PersonaRepository.php';
 require_once 'repository/AziendaRepository.php';
 
 use App\Catalogo\FilmData;
+use App\Database\Database;
 use App\View\ViewFactory;
 use App\Web\Csrf;
 use App\Web\ImageUpload;
@@ -58,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $dati['immagine'] = $film?->getImmagine();
             }
 
-            $film = (new FilmData($entity_manager))->fill($film ?? new Film(), $dati);
+            $film = (new FilmData(Database::entityManager()))->fill($film ?? new Film(), $dati);
             $action === 'new' ? $repository->save($film) : $repository->update($film);
 
             Pagine::messaggio('Film salvato');
