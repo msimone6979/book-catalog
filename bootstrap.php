@@ -1,12 +1,15 @@
 <?php
-require_once "vendor/autoload.php";
-require_once "inc/inc.conf.php";
+require_once __DIR__ . "/vendor/autoload.php";
+require_once __DIR__ . "/inc/inc.conf.php";
 
 // Setup Doctrine
 $configuration = Doctrine\ORM\Tools\Setup::createAnnotationMetadataConfiguration(
     $paths = [__DIR__ . '/entities'],
     $isDevMode = true
 );
+
+// Configura la directory per i proxy
+$configuration->setProxyDir(__DIR__ . '/data/DoctrineORMModule/Proxy');
 
 // Setup connection parameters
 $connection_parameters = [

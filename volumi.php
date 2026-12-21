@@ -307,7 +307,13 @@ isUserAuthenticated();
                   showElements(data);
                });
             }
-         );
+         ).fail(function() {
+            bootbox.alert({
+               title: "<i class='fa fa-exclamation'></i> Errore",
+               message: "Errore durante il caricamento dell'elenco dei volumi.",
+               className: 'text-danger animate__animated animate__rubberBand'
+            });
+         });
 
       }
 

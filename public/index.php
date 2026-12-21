@@ -9,10 +9,10 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Factory\AppFactory;
 
 require __DIR__ . '/../vendor/autoload.php';
-require __DIR__ . '/../Repository/VolumeRepository.php';
-require __DIR__ . '/../Repository/UtenteRepository.php';
-require __DIR__ . '/../Repository/CasaEditriceRepository.php';
-require __DIR__ . '/../Repository/AutoreRepository.php';
+require_once __DIR__ . '/../repository/VolumeRepository.php';
+require_once __DIR__ . '/../repository/UtenteRepository.php';
+require_once __DIR__ . '/../repository/CasaEditriceRepository.php';
+require_once __DIR__ . '/../repository/AutoreRepository.php';
 
 $app = AppFactory::create();
 $app->setBasePath("/public");

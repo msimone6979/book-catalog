@@ -3,8 +3,8 @@
 Thumbs.bd
 
 # Dependencies
-node_modules/*
-vendor/*
+/node_modules/
+/vendor/
 
 /docs/sql/*
 
@@ -24,3 +24,8 @@ vendor/*
 
 # Configuration files
 inc/inc.conf.php
+# Doctrine generated proxies
+/data/DoctrineORMModule/Proxy/
+
+# Debug
+info.php
