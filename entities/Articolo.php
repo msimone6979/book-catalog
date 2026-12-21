@@ -16,7 +16,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'articolo')]
 #[ORM\InheritanceType('JOINED')]
 #[ORM\DiscriminatorColumn(name: 'tipo', type: 'string', length: 20)]
-#[ORM\DiscriminatorMap(['volume' => Volume::class, 'film' => Film::class])]
+#[ORM\DiscriminatorMap(['volume' => Volume::class, 'film' => Film::class, 'album' => Album::class])]
 #[ORM\UniqueConstraint(name: 'uniq_articolo_tipo_titolo', columns: ['tipo', 'titolo'])]
 abstract class Articolo
 {

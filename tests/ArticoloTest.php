@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Api\CatalogoNormalizer;
+use entities\Album;
 use entities\Azienda;
 use entities\Film;
 use entities\Persona;
@@ -189,5 +190,82 @@ final class ArticoloTest extends TestCase
         $this->assertSame([], $data['sceneggiatori']);
         $this->assertSame('Riama Film', $data['casa_produzione']['denominazione']);
         $this->assertSame(['regista', 'attore'], array_column($data['persone'], 'ruolo'));
+    }
+
+    public function testAlbumIsAnArticoloOfTypeAlbum(): void
+    {
+        $album = new Album();
+
+        $this->assertInstanceOf(\entities\Articolo::class, $album);
+        $this->assertSame('album', $album->getTipo());
+    }
+
+    public function testAlbumPeopleByRole(): void
+    {
+        $artista = $this->persona('Miles', 'Davis');
+        $sassofonista = $this->persona('John', 'Coltrane');
+        $produttore = $this->persona('Teo', 'Macero');
+
+        $album = (new Album())
+            ->setArtisti([$artista, $sassofonista])
+            ->setCompositori([$artista])
+            ->setProduttori([$produttore]);
+
+        $this->assertSame([$artista, $sassofonista], $album->getArtisti());
+        $this->assertSame([$artista], $album->getCompositori());
+        $this->assertSame([$produttore], $album->getProduttori());
+        $this->assertCount(4, $album->getContributi());
+
+        // Replacing the artists leaves the composers alone
+        $album->setArtisti([$sassofonista]);
+        $this->assertSame([$sassofonista], $album->getArtisti());
+        $this->assertSame([$artista], $album->getCompositori());
+    }
+
+    public function testAlbumFormValuesAreConverted(): void
+    {
+        $album = (new Album())
+            ->setAscoltato('1')
+            ->setTracce('5')
+            ->setDurata('46')
+            ->setSupporto('Vinile');
+
+        $this->assertTrue($album->getAscoltato());
+        $this->assertTrue($album->isCompletato());
+        $this->assertSame(5, $album->getTracce());
+        $this->assertSame(46, $album->getDurata());
+        $this->assertSame('Vinile', $album->getSupporto());
+
+        $album->setTracce('')->setDurata('')->setSupporto('');
+        $this->assertNull($album->getTracce());
+        $this->assertNull($album->getDurata());
+        $this->assertNull($album->getSupporto());
+    }
+
+    public function testAlbumRejectsAnUnknownSupporto(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        (new Album())->setSupporto('Minidisc');
+    }
+
+    public function testAlbumNormalizer(): void
+    {
+        $album = (new Album())
+            ->setTitolo('Kind of Blue')
+            ->setTracce(5)
+            ->setEtichetta((new Azienda())->setDenominazione('Columbia'))
+            ->setArtisti([$this->persona('Miles', 'Davis')])
+            ->setProduttori([$this->persona('Teo', 'Macero')]);
+
+        $data = CatalogoNormalizer::album($album);
+
+        $this->assertSame('album', $data['tipo']);
+        $this->assertSame(5, $data['tracce']);
+        $this->assertFalse($data['ascoltato']);
+        $this->assertSame('Davis', $data['artisti'][0]['cognome']);
+        $this->assertSame([], $data['compositori']);
+        $this->assertSame('Macero', $data['produttori'][0]['cognome']);
+        $this->assertSame('Columbia', $data['etichetta']['denominazione']);
+        $this->assertSame(['artista', 'produttore'], array_column($data['persone'], 'ruolo'));
     }
 }

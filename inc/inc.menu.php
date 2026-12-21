@@ -32,6 +32,9 @@
                   <a href="film.php"><i class="fa fa-film"></i>Film</a>
                </li>
                <li>
+                  <a href="album.php"><i class="fa fa-music"></i>Album</a>
+               </li>
+               <li>
                   <a href="wish.php"><i class="fa fa-shopping-cart"></i>Lista dei desideri</a>
                </li>
             </ul>

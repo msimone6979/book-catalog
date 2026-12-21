@@ -2,6 +2,7 @@
 
 namespace App\Api;
 
+use entities\Album;
 use entities\Articolo;
 use entities\Azienda;
 use entities\Film;
@@ -96,6 +97,20 @@ final class CatalogoNormalizer
             'attori' => array_map([self::class, 'persona'], $film->getAttori()),
             'sceneggiatori' => array_map([self::class, 'persona'], $film->getSceneggiatori()),
             'casa_produzione' => self::azienda($film->getCasaProduzione()),
+        ];
+    }
+
+    public static function album(Album $album): array
+    {
+        return self::articolo($album) + [
+            'tracce' => $album->getTracce(),
+            'durata' => $album->getDurata(),
+            'supporto' => $album->getSupporto(),
+            'ascoltato' => $album->getAscoltato(),
+            'artisti' => array_map([self::class, 'persona'], $album->getArtisti()),
+            'compositori' => array_map([self::class, 'persona'], $album->getCompositori()),
+            'produttori' => array_map([self::class, 'persona'], $album->getProduttori()),
+            'etichetta' => self::azienda($album->getEtichetta()),
         ];
     }
 

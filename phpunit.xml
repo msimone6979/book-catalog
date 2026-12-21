@@ -15,6 +15,7 @@
         </testsuite>
         <!-- Repository tests: need inc/inc.conf.php and a migrated database with fake data -->
         <testsuite name="database">
+            <file>tests/AlbumTest.php</file>
             <file>tests/AziendaTest.php</file>
             <file>tests/FilmTest.php</file>
             <file>tests/PersonaTest.php</file>
