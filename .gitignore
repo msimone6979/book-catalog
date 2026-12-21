@@ -21,6 +21,7 @@ Thumbs.bd
 
 # Images
 /upload/copertine/*
+/upload/profili/*
 
 # Configuration files
 inc/inc.conf.php

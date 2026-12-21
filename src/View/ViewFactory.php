@@ -2,6 +2,7 @@
 
 namespace App\View;
 
+use App\Web\Pagine;
 use App\Web\Url;
 use Slim\Views\Twig;
 use Twig\TwigFunction;
@@ -39,6 +40,7 @@ final class ViewFactory
     {
         $data += [
             'current_user' => $_SESSION['user'] ?? null,
+            'current_user_foto' => Pagine::urlFoto($_SESSION['user']['foto'] ?? null),
             'current_page' => Url::sezioneCorrente(),
         ];
 

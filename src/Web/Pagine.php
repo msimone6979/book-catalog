@@ -59,6 +59,17 @@ final class Pagine
     }
 
     /**
+     * Public URL of the photo of a user, a placeholder when there is none.
+     */
+    public static function urlFoto(?string $foto): string
+    {
+        if ($foto === null || $foto === '') {
+            return Url::to('images/img.jpg');
+        }
+        return (defined('IMG_URL_BASE') ? IMG_URL_BASE : '/upload/') . 'profili/' . rawurlencode($foto);
+    }
+
+    /**
      * "Nome Cognome, Nome Cognome"
      *
      * @param Persona[] $persone

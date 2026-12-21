@@ -118,3 +118,9 @@
 .profile_link:hover {
   color: #e7e7e7;
 }
+
+/* Uploaded photos are not always square */
+.foto-utente {
+  aspect-ratio: 1;
+  object-fit: cover;
+}

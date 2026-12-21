@@ -28,6 +28,7 @@ parameters:
         - film
         - libri
         - musica
+        - profilo
         - migrations.php
         - authenticate.php
         - create-utente.php

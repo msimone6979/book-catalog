@@ -3,7 +3,7 @@
 namespace App\Web;
 
 /**
- * Saves a cover image uploaded with a web form.
+ * Saves an image (cover, user photo) uploaded with a web form.
  *
  * Only real images are accepted, and the file gets a random name, so an
  * upload can never overwrite another file or be run as a script.
@@ -30,6 +30,10 @@ final class ImageUpload
     {
         if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             return null;
+        }
+        if ($file['error'] === UPLOAD_ERR_INI_SIZE) {
+            // Refused by PHP, whose limit can be lower than ours
+            throw new \InvalidArgumentException('Immagine troppo grande (massimo ' . ini_get('upload_max_filesize') . 'B)');
         }
         if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
             throw new \InvalidArgumentException("Errore durante il caricamento dell'immagine");

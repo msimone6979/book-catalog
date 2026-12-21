@@ -21,6 +21,7 @@
             <file>tests/FilmTest.php</file>
             <file>tests/ListaDesideriTest.php</file>
             <file>tests/PersonaTest.php</file>
+            <file>tests/ProfiloTest.php</file>
             <file>tests/UtenteTest.php</file>
             <file>tests/VolumeTest.php</file>
         </testsuite>
