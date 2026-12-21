@@ -1,4 +1,5 @@
 const { test, expect } = require('./support');
+const { version } = require('../../package.json');
 
 async function compila(page, username, password) {
    await page.getByPlaceholder('Username').fill(username);
@@ -21,6 +22,13 @@ test('a wrong password is refused', async ({ page, utente }) => {
    await expect(page.getByText('Username o password non corrette.')).toBeVisible();
    await page.goto('/dashboard.php');
    await expect(page).toHaveURL(/login\.php/);
+});
+
+test('the footer shows the version of package.json', async ({ pagina }) => {
+   for (const percorso of ['/dashboard.php', '/film/']) {
+      await pagina.goto(percorso);
+      await expect(pagina.locator('footer')).toContainText(`Versione ${version}`);
+   }
 });
 
 test('log in and log out', async ({ page, utente }) => {

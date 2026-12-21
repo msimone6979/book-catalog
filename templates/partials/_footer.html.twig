@@ -1,4 +1,7 @@
 <footer>
+    {% if app_version %}
+    <div class="pull-left">Versione {{ app_version }}</div>
+    {% endif %}
     <div class="pull-right">
         &copy; Copyright <a href="https://matteosimone.it" target="_blank">Matteo Simone</a>
     </div>

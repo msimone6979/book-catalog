@@ -4,6 +4,7 @@ namespace App\View;
 
 use App\Web\Pagine;
 use App\Web\Url;
+use App\Web\Versione;
 use Slim\Views\Twig;
 use Twig\TwigFunction;
 
@@ -28,6 +29,8 @@ final class ViewFactory
             ]);
             // url('film/') gives the address of a page from the application root
             self::$view->getEnvironment()->addFunction(new TwigFunction('url', [Url::class, 'to']));
+            // shown in the footer of every page
+            self::$view->getEnvironment()->addGlobal('app_version', Versione::corrente());
         }
 
         return self::$view;
