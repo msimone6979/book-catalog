@@ -2,12 +2,28 @@
 
 ## Application for managing the information of a catalog of books
 
-Doctrine command line:
+## Console
 
-## Update schema
+Doctrine ORM and Doctrine Migrations commands are available from a single console:
 
 ```
-php vendor/bin/doctrine orm:schema-tool:update --force
+php bin/console list
+```
+
+## Database schema
+
+The schema is managed with Doctrine Migrations (`migrations/`).
+
+Create or update the database:
+
+```
+php bin/console migrations:migrate
+```
+
+After changing the entities, generate a new migration and review it before committing:
+
+```
+php bin/console migrations:diff
 ```
 
 ## Unit Tests:
