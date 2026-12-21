@@ -19,6 +19,7 @@
             <file>tests/AlbumTest.php</file>
             <file>tests/AziendaTest.php</file>
             <file>tests/FilmTest.php</file>
+            <file>tests/ListaDesideriTest.php</file>
             <file>tests/PersonaTest.php</file>
             <file>tests/UtenteTest.php</file>
             <file>tests/VolumeTest.php</file>

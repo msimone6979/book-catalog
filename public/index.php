@@ -4,8 +4,10 @@ use App\Api\CatalogoNormalizer;
 use App\Catalogo\AlbumData;
 use App\Catalogo\FilmData;
 use App\Auth\SessionAuthenticator;
+use App\Desideri\ListaDesideri;
 use App\Middleware\AuthenticationMiddleware;
 use entities\Album;
+use entities\Articolo;
 use entities\Azienda;
 use entities\Film;
 use entities\Persona;
@@ -62,6 +64,46 @@ function param(array $data, string $key, $default = null)
 }
 
 /**
+ * Id of the user making the request.
+ */
+function idUtente(Request $request): int
+{
+    return (int) $request->getAttribute('user')['id'];
+}
+
+function listaDesideri(): ListaDesideri
+{
+    global $entity_manager;
+    return new ListaDesideri($entity_manager);
+}
+
+/**
+ * Apply the isWish value of an update. When isWish is sent, true adds the article
+ * to the wish list of the user and false marks it as bought; when it is left
+ * out, the wish lists do not change.
+ */
+function aggiornaDesiderio(Request $request, Articolo $articolo): void
+{
+    $data = (array) $request->getParsedBody();
+    if (!array_key_exists('isWish', $data)) {
+        return;
+    }
+    filter_var($data['isWish'], FILTER_VALIDATE_BOOLEAN)
+        ? listaDesideri()->aggiungi(idUtente($request), $articolo)
+        : listaDesideri()->compra(idUtente($request), $articolo);
+}
+
+/**
+ * Save a new article, in the catalog or in the wish list of the user.
+ */
+function salvaNuovo(Request $request, Articolo $articolo, callable $salva): void
+{
+    $data = (array) $request->getParsedBody();
+    $desiderato = filter_var($data['isWish'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    listaDesideri()->salvaNuovo(idUtente($request), $articolo, $desiderato, $salva);
+}
+
+/**
  * Copy the request data on a book.
  */
 function fillVolume(Volume $volume, array $data): Volume
@@ -73,7 +115,6 @@ function fillVolume(Volume $volume, array $data): Volume
     $idCasaEditrice = param($data, 'idCasaEditrice');
 
     return $volume
-        ->setIsWish(param($data, 'isWish', false))
         ->setTitolo(param($data, 'titolo'))
         ->setSottotitolo(param($data, 'sottotitolo'))
         ->setDescrizione(param($data, 'descrizione'))
@@ -113,17 +154,18 @@ $app->get('/volume/list[/{orderFiel}[/{sort}]]', function (Request $request, Res
             'cognome' => param($params, 'cognome'),
             'nazionalita' => param($params, 'nazionalita'),
             'isWish' => param($params, 'isWish', false),
+            'idUtente' => idUtente($request),
         ]
     );
 
-    return json($response, CatalogoNormalizer::collection($volumi, [CatalogoNormalizer::class, 'volume']));
+    return json($response, CatalogoNormalizer::articoli($volumi, listaDesideri()->idArticoli(idUtente($request))));
 });
 
 $app->get('/volume/{id}', function (Request $request, Response $response, $args) {
     $volume = (new VolumeRepository())->findById($args['id']);
 
     return $volume
-        ? json($response, CatalogoNormalizer::volume($volume))
+        ? json($response, CatalogoNormalizer::volume($volume, listaDesideri()->contiene(idUtente($request), $volume)))
         : json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
 });
 
@@ -137,6 +179,7 @@ $app->put('/volume/{id}', function (Request $request, Response $response, $args)
 
         fillVolume($volume, (array) $request->getParsedBody());
         $volumeRepository->update($volume);
+        aggiornaDesiderio($request, $volume);
 
         return json($response, ['id' => $volume->getId()]);
     } catch (Exception $exception) {
@@ -147,7 +190,7 @@ $app->put('/volume/{id}', function (Request $request, Response $response, $args)
 $app->post('/volume', function (Request $request, Response $response) {
     try {
         $volume = fillVolume(new Volume(), (array) $request->getParsedBody());
-        (new VolumeRepository())->save($volume);
+        salvaNuovo($request, $volume, fn () => (new VolumeRepository())->save($volume));
 
         return json($response, ['id' => $volume->getId()]);
     } catch (Exception $exception) {
@@ -162,7 +205,7 @@ $app->post('/volume/{id}/buy', function (Request $request, Response $response, $
         if (!$volume) {
             return json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
         }
-        $volumeRepository->buy($volume);
+        listaDesideri()->compra(idUtente($request), $volume);
 
         return json($response, ['id' => $volume->getId()]);
     } catch (Exception $exception) {
@@ -198,17 +241,18 @@ $app->get('/film/list[/{orderField}[/{sort}]]', function (Request $request, Resp
             'regista' => param($params, 'regista'),
             'attore' => param($params, 'attore'),
             'isWish' => param($params, 'isWish', false),
+            'idUtente' => idUtente($request),
         ]
     );
 
-    return json($response, CatalogoNormalizer::collection($film, [CatalogoNormalizer::class, 'film']));
+    return json($response, CatalogoNormalizer::articoli($film, listaDesideri()->idArticoli(idUtente($request))));
 });
 
 $app->get('/film/{id}', function (Request $request, Response $response, $args) {
     $film = (new FilmRepository())->findById($args['id']);
 
     return $film
-        ? json($response, CatalogoNormalizer::film($film))
+        ? json($response, CatalogoNormalizer::film($film, listaDesideri()->contiene(idUtente($request), $film)))
         : json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
 });
 
@@ -216,7 +260,7 @@ $app->post('/film', function (Request $request, Response $response) {
     global $entity_manager;
     try {
         $film = (new FilmData($entity_manager))->fill(new Film(), (array) $request->getParsedBody());
-        (new FilmRepository())->save($film);
+        salvaNuovo($request, $film, fn () => (new FilmRepository())->save($film));
 
         return json($response, ['id' => $film->getId()], 201);
     } catch (InvalidArgumentException $exception) {
@@ -237,6 +281,7 @@ $app->put('/film/{id}', function (Request $request, Response $response, $args) {
 
         (new FilmData($entity_manager))->fill($film, (array) $request->getParsedBody());
         $filmRepository->update($film);
+        aggiornaDesiderio($request, $film);
 
         return json($response, ['id' => $film->getId()]);
     } catch (InvalidArgumentException $exception) {
@@ -252,7 +297,7 @@ $app->post('/film/{id}/buy', function (Request $request, Response $response, $ar
     if (!$film) {
         return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
     }
-    $filmRepository->buy($film);
+    listaDesideri()->compra(idUtente($request), $film);
 
     return json($response, ['id' => $film->getId()]);
 });
@@ -285,17 +330,18 @@ $app->get('/album/list[/{orderField}[/{sort}]]', function (Request $request, Res
             'artista' => param($params, 'artista'),
             'compositore' => param($params, 'compositore'),
             'isWish' => param($params, 'isWish', false),
+            'idUtente' => idUtente($request),
         ]
     );
 
-    return json($response, CatalogoNormalizer::collection($album, [CatalogoNormalizer::class, 'album']));
+    return json($response, CatalogoNormalizer::articoli($album, listaDesideri()->idArticoli(idUtente($request))));
 });
 
 $app->get('/album/{id}', function (Request $request, Response $response, $args) {
     $album = (new AlbumRepository())->findById($args['id']);
 
     return $album
-        ? json($response, CatalogoNormalizer::album($album))
+        ? json($response, CatalogoNormalizer::album($album, listaDesideri()->contiene(idUtente($request), $album)))
         : json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
 });
 
@@ -303,7 +349,7 @@ $app->post('/album', function (Request $request, Response $response) {
     global $entity_manager;
     try {
         $album = (new AlbumData($entity_manager))->fill(new Album(), (array) $request->getParsedBody());
-        (new AlbumRepository())->save($album);
+        salvaNuovo($request, $album, fn () => (new AlbumRepository())->save($album));
 
         return json($response, ['id' => $album->getId()], 201);
     } catch (InvalidArgumentException $exception) {
@@ -324,6 +370,7 @@ $app->put('/album/{id}', function (Request $request, Response $response, $args) 
 
         (new AlbumData($entity_manager))->fill($album, (array) $request->getParsedBody());
         $albumRepository->update($album);
+        aggiornaDesiderio($request, $album);
 
         return json($response, ['id' => $album->getId()]);
     } catch (InvalidArgumentException $exception) {
@@ -339,7 +386,7 @@ $app->post('/album/{id}/buy', function (Request $request, Response $response, $a
     if (!$album) {
         return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
     }
-    $albumRepository->buy($album);
+    listaDesideri()->compra(idUtente($request), $album);
 
     return json($response, ['id' => $album->getId()]);
 });
@@ -353,6 +400,38 @@ $app->delete('/album/{id}', function (Request $request, Response $response, $arg
     $albumRepository->delete($album);
 
     return json($response, ['id' => (int) $args['id']]);
+});
+
+/***
+ * DESIDERI: wish list of the user, with articles of every type
+ */
+$app->get('/desideri', function (Request $request, Response $response) {
+    $articoli = listaDesideri()->articoli(idUtente($request));
+
+    return json($response, CatalogoNormalizer::articoli($articoli, array_map(fn (Articolo $a) => (int) $a->getId(), $articoli)));
+});
+
+$app->put('/desideri/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    $articolo = $entity_manager->find(Articolo::class, (int) $args['id']);
+    if (!$articolo) {
+        return json($response, ['error' => "Nessun articolo trovato per l'id specificato"], 404);
+    }
+    listaDesideri()->aggiungi(idUtente($request), $articolo);
+
+    return json($response, ['id' => $articolo->getId()]);
+});
+
+$app->delete('/desideri/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    $articolo = $entity_manager->find(Articolo::class, (int) $args['id']);
+    if (!$articolo) {
+        return json($response, ['error' => "Nessun articolo trovato per l'id specificato"], 404);
+    }
+    // "eliminato": it was not in the catalog and nobody else wished it
+    $eliminato = listaDesideri()->rimuovi(idUtente($request), $articolo);
+
+    return json($response, ['id' => (int) $args['id'], 'eliminato' => $eliminato]);
 });
 
 /***

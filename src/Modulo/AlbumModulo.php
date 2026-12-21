@@ -116,11 +116,6 @@ final class AlbumModulo extends Modulo
         $this->repository()->delete(self::album($articolo));
     }
 
-    public function compra(Articolo $articolo): void
-    {
-        $this->repository()->buy(self::album($articolo));
-    }
-
     public function templateModifica(): string
     {
         return 'musica/modifica.html.twig';

@@ -116,11 +116,6 @@ final class FilmModulo extends Modulo
         $this->repository()->delete(self::film($articolo));
     }
 
-    public function compra(Articolo $articolo): void
-    {
-        $this->repository()->buy(self::film($articolo));
-    }
-
     public function templateModifica(): string
     {
         return 'film/modifica.html.twig';

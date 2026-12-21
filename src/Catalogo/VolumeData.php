@@ -12,7 +12,7 @@ use entities\Volume;
  * Copies the data sent by the web form on a book.
  *
  * Keys: titolo, sottotitolo, descrizione, genere, anno, lingua, prezzo,
- * immagine, isWish, letto, pagine, formatoCartaceo, formatoEbook,
+ * immagine, letto, pagine, formatoCartaceo, formatoEbook,
  * idCasaEditrice, idAutori (list of ids).
  */
 final class VolumeData
@@ -51,7 +51,6 @@ final class VolumeData
             ->setLingua(self::text($data, 'lingua'))
             ->setPrezzo($prezzo === null || $prezzo === '' ? null : str_replace(',', '.', (string) $prezzo))
             ->setImmagine(self::text($data, 'immagine'))
-            ->setIsWish($data['isWish'] ?? false)
             ->setLetto($data['letto'] ?? false)
             ->setPagine($data['pagine'] ?? null)
             ->setFormatoCartaceo($data['formatoCartaceo'] ?? false)

@@ -7,8 +7,10 @@ require_once __DIR__ . '/../repository/FilmRepository.php';
 use App\Catalogo\FilmData;
 use entities\Azienda;
 use entities\Film;
+use entities\Desiderio;
 use entities\Persona;
 use entities\RuoloPersona;
+use entities\Utente;
 use PHPUnit\Framework\TestCase;
 
 final class FilmTest extends TestCase
@@ -39,6 +41,12 @@ final class FilmTest extends TestCase
         $persona = (new Persona())->setNome($nome)->setCognome($cognome);
         $this->em->persist($persona);
         return $persona;
+    }
+
+    private function persistito(Film $film): Film
+    {
+        $this->em->persist($film);
+        return $film;
     }
 
     private function newFilm(string $titolo): Film
@@ -108,12 +116,14 @@ final class FilmTest extends TestCase
 
     public function testWishlistFilterAndSort(): void
     {
-        $this->em->persist($this->newFilm('Zzz film desiderato B')->setIsWish(true)->setDurata(90));
-        $this->em->persist($this->newFilm('Zzz film desiderato A')->setIsWish(true)->setDurata(150));
+        $utente = (new Utente())->setNome('Lista')->setCognome('Desideri')->setUsername('lista-film')->setPassword('x')->setLivello(0);
+        $this->em->persist($utente);
+        $this->em->persist(new Desiderio($utente, $this->persistito($this->newFilm('Zzz film desiderato B')->setInCatalogo(false)->setDurata(90))));
+        $this->em->persist(new Desiderio($utente, $this->persistito($this->newFilm('Zzz film desiderato A')->setInCatalogo(false)->setDurata(150))));
         $this->em->persist($this->newFilm('Zzz film posseduto'));
         $this->em->flush();
 
-        $list = (new FilmRepository())->getList('DESC', 'durata', ['titolo' => 'Zzz film', 'isWish' => '1']);
+        $list = (new FilmRepository())->getList('DESC', 'durata', ['titolo' => 'Zzz film', 'isWish' => '1', 'idUtente' => $utente->getId()]);
 
         $this->assertSame(['Zzz film desiderato A', 'Zzz film desiderato B'], array_map(fn ($f) => $f->getTitolo(), $list));
     }
@@ -181,7 +191,6 @@ final class FilmTest extends TestCase
         $this->assertSame(9.9, $film->getPrezzo());
         $this->assertNull($film->getPaese());
         $this->assertTrue($film->getVisto());
-        $this->assertFalse($film->getIsWish());
         $this->assertSame($azienda, $film->getCasaProduzione());
         $this->assertSame([$regista], $film->getRegisti());
         $this->assertSame([$attore], $film->getAttori());

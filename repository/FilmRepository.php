@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 
+use App\Desideri\ListaDesideri;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use entities\ArticoloPersona;
 use entities\Film;
@@ -21,6 +22,7 @@ class FilmRepository
 
     /**
      * @param array $filtri titolo, genere, anno, supporto, regista, attore, isWish
+     *                      with idUtente (wish list of that user)
      * @return Film[]
      */
     function getList($sort = null, $orderField = null, array $filtri = []): array
@@ -59,8 +61,7 @@ class FilmRepository
                 ->setParameter("nome_$filtro", '%' . $filtri[$filtro] . '%');
         }
 
-        $queryBuilder->andWhere('f.isWish = :isWish')
-            ->setParameter('isWish', filter_var($filtri['isWish'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        ListaDesideri::filtra($queryBuilder, 'f', $filtri);
 
         $direction = strtoupper(trim((string) $sort)) === 'DESC' ? 'DESC' : 'ASC';
         $field = in_array($orderField, self::ORDER_FIELDS, true) ? $orderField : 'titolo';
@@ -75,12 +76,6 @@ class FilmRepository
     function findById($id): ?Film
     {
         return $this->em->find(Film::class, (int) $id);
-    }
-
-    function buy(Film $film): void
-    {
-        $film->setIsWish(false);
-        $this->em->flush();
     }
 
     function delete(Film $film): void

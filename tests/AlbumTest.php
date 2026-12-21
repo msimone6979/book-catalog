@@ -7,7 +7,9 @@ require_once __DIR__ . '/../repository/AlbumRepository.php';
 use App\Catalogo\AlbumData;
 use entities\Album;
 use entities\Azienda;
+use entities\Desiderio;
 use entities\Persona;
+use entities\Utente;
 use PHPUnit\Framework\TestCase;
 
 final class AlbumTest extends TestCase
@@ -38,6 +40,12 @@ final class AlbumTest extends TestCase
         $persona = (new Persona())->setNome($nome)->setCognome($cognome);
         $this->em->persist($persona);
         return $persona;
+    }
+
+    private function persistito(Album $album): Album
+    {
+        $this->em->persist($album);
+        return $album;
     }
 
     private function newAlbum(string $titolo): Album
@@ -110,12 +118,14 @@ final class AlbumTest extends TestCase
 
     public function testWishlistFilterAndSort(): void
     {
-        $this->em->persist($this->newAlbum('Zzz album desiderato B')->setIsWish(true)->setTracce(8));
-        $this->em->persist($this->newAlbum('Zzz album desiderato A')->setIsWish(true)->setTracce(14));
+        $utente = (new Utente())->setNome('Lista')->setCognome('Desideri')->setUsername('lista-album')->setPassword('x')->setLivello(0);
+        $this->em->persist($utente);
+        $this->em->persist(new Desiderio($utente, $this->persistito($this->newAlbum('Zzz album desiderato B')->setInCatalogo(false)->setTracce(8))));
+        $this->em->persist(new Desiderio($utente, $this->persistito($this->newAlbum('Zzz album desiderato A')->setInCatalogo(false)->setTracce(14))));
         $this->em->persist($this->newAlbum('Zzz album posseduto'));
         $this->em->flush();
 
-        $list = (new AlbumRepository())->getList('DESC', 'tracce', ['titolo' => 'Zzz album', 'isWish' => '1']);
+        $list = (new AlbumRepository())->getList('DESC', 'tracce', ['titolo' => 'Zzz album', 'isWish' => '1', 'idUtente' => $utente->getId()]);
 
         $this->assertSame(['Zzz album desiderato A', 'Zzz album desiderato B'], array_map(fn ($a) => $a->getTitolo(), $list));
     }
@@ -185,7 +195,6 @@ final class AlbumTest extends TestCase
         $this->assertSame(19.9, $album->getPrezzo());
         $this->assertNull($album->getLingua());
         $this->assertTrue($album->getAscoltato());
-        $this->assertFalse($album->getIsWish());
         $this->assertSame($azienda, $album->getEtichetta());
         $this->assertSame([$artista], $album->getArtisti());
         $this->assertSame([$compositore], $album->getCompositori());

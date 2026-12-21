@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../bootstrap.php';
 
+use App\Desideri\ListaDesideri;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use entities\RuoloPersona;
 use entities\Volume;
@@ -21,6 +22,7 @@ class VolumeRepository
     /**
      * @param array $filtri titolo, genere, anno, autore ("Nome Cognome" or part
      *                      of it), nome, cognome, nazionalita (of an author), isWish
+     *                      with idUtente (wish list of that user)
      * @return Volume[]
      */
     function getList($sort = null, $orderField = null, array $filtri = []): array
@@ -64,8 +66,7 @@ class VolumeRepository
                 ->setParameter('ruoloAutore', RuoloPersona::AUTORE->value);
         }
 
-        $queryBuilder->andWhere('v.isWish = :isWish')
-            ->setParameter('isWish', filter_var($filtri['isWish'] ?? false, FILTER_VALIDATE_BOOLEAN));
+        ListaDesideri::filtra($queryBuilder, 'v', $filtri);
 
         $direction = strtoupper(trim((string) $sort)) === 'DESC' ? 'DESC' : 'ASC';
         $field = in_array($orderField, self::ORDER_FIELDS, true) ? $orderField : 'titolo';
@@ -77,12 +78,6 @@ class VolumeRepository
     function findById($id): ?Volume
     {
         return $this->em->find(Volume::class, (int) $id);
-    }
-
-    function buy(Volume $volume): void
-    {
-        $volume->setIsWish(false);
-        $this->em->flush();
     }
 
     function delete(Volume $volume): void

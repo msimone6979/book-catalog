@@ -5,6 +5,7 @@
  # action      "new" or "edit"
  # valori      current values of the fields
  # errore      validation error to show, if any
+ # url_esistente  page of the other article with the same title, if any
  # url_aggiungi, campi_persona, campi_azienda
  #             quick-add popups of people and companies (see _campi.scelta)
  #}
@@ -23,7 +24,7 @@
 </ol>
 
 {% if errore %}
-<div class="alert alert-danger" role="alert">{{ errore }}</div>
+<div class="alert alert-danger" role="alert">{{ errore }}{% if url_esistente %}. <a href="{{ url_esistente }}" class="alert-link">Apri quello esistente</a>, da lì puoi aggiungerlo ai tuoi desideri{% endif %}</div>
 {% endif %}
 
 <form method="post" enctype="multipart/form-data" class="form-horizontal form-label-left"
@@ -49,7 +50,9 @@
                   </div>
                </div>
                {{ campi.spunta(nome_completato|default('completato'), etichetta_completato|default('Completato'), valori[nome_completato|default('completato')]|default(false)) }}
-               {{ campi.spunta('isWish', 'Nella lista dei desideri', valori.isWish|default(false)) }}
+               {% if action == 'new' %}
+               {{ campi.spunta('isWish', 'Da comprare: aggiungi alla mia lista dei desideri', valori.isWish|default(false)) }}
+               {% endif %}
             </div>
          </div>
       </div>

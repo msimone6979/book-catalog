@@ -4,6 +4,8 @@ namespace App\Web;
 
 use App\Anagrafica\AziendaAnagrafica;
 use App\Anagrafica\PersonaAnagrafica;
+use App\Database\Database;
+use App\Desideri\ListaDesideri;
 use App\Modulo\Modulo;
 use App\View\ViewFactory;
 use entities\Articolo;
@@ -14,7 +16,8 @@ use entities\Articolo;
  * The action in the query string picks what it does:
  * - view (default): detail of the article
  * - new, edit: edit form, saved with a POST to the same URL
- * - delete, buy: POST only, then back to the list or the detail
+ * - delete, buy, wish, unwish: POST only, then back to the list or the detail;
+ *   the last three work on the wish list of the logged in user
  */
 final class PaginaScheda
 {
@@ -33,7 +36,11 @@ final class PaginaScheda
             Pagine::redirect($elenco);
         }
 
+        $lista = new ListaDesideri(Database::entityManager());
+        $idUtente = UtenteCorrente::id();
+
         $errore = null;
+        $esistente = null;
         $dati = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -49,9 +56,21 @@ final class PaginaScheda
             }
 
             if ($action === 'buy') {
-                $modulo->compra($articolo);
+                $lista->compra($idUtente, $articolo);
                 Pagine::messaggio(ucfirst($nome) . ' spostato nel catalogo');
                 Pagine::redirect($scheda . '?id=' . $articolo->getId());
+            }
+
+            if ($action === 'wish') {
+                $lista->aggiungi($idUtente, $articolo);
+                Pagine::messaggio(ucfirst($nome) . ' aggiunto alla tua lista dei desideri');
+                Pagine::redirect($scheda . '?id=' . $articolo->getId());
+            }
+
+            if ($action === 'unwish') {
+                $lista->rimuovi($idUtente, $articolo);
+                Pagine::messaggio(ucfirst($nome) . ' tolto dalla tua lista dei desideri');
+                Pagine::redirect(Url::to('desideri/'));
             }
 
             if ($action === 'new' || $action === 'edit') {
@@ -67,13 +86,18 @@ final class PaginaScheda
                     }
 
                     $articolo = $modulo->compila($articolo ?? $modulo->nuovo(), $dati);
-                    $modulo->salva($articolo, $action === 'new');
+                    if ($action === 'new') {
+                        $lista->salvaNuovo($idUtente, $articolo, !empty($dati['isWish']), fn () => $modulo->salva($articolo, true));
+                    } else {
+                        $modulo->salva($articolo, false);
+                    }
 
                     Pagine::messaggio(ucfirst($nome) . ' salvato');
                     Pagine::redirect($scheda . '?id=' . $articolo->getId());
                 } catch (\InvalidArgumentException | \DomainException $exception) {
                     // The form is shown again with the values just sent
                     $errore = $exception->getMessage();
+                    $esistente = self::stessoTitolo($articolo ?? $modulo->nuovo(), (string) ($dati['titolo'] ?? ''));
                     if ($action === 'new') {
                         $articolo = null;
                     }
@@ -100,6 +124,7 @@ final class PaginaScheda
                 'valori' => $valori,
                 'url_immagine' => Pagine::urlImmagine($valori['immagine'] ?? null),
                 'errore' => $errore,
+                'url_esistente' => $esistente ? $scheda . '?id=' . $esistente : null,
                 'persone' => self::persone(),
                 'aziende' => self::aziende(),
                 // Quick-add popups for people and companies
@@ -116,9 +141,27 @@ final class PaginaScheda
             'sottotitolo' => $articolo->getSottotitolo(),
             'descrizione' => $articolo->getDescrizione(),
             'immagine' => Pagine::urlImmagine($articolo->getImmagine()),
-            'is_wish' => $articolo->getIsWish(),
+            'is_wish' => $lista->contiene($idUtente, $articolo),
+            'in_catalogo' => $articolo->isInCatalogo(),
+            'desiderato_da_altri' => in_array($articolo->getId(), $lista->idArticoliDegliAltri($idUtente), true),
             'campi' => $modulo->campiScheda($articolo),
         ]);
+    }
+
+    /**
+     * Another article of the same type with this title. It can be out of the
+     * lists of the user, when only somebody else wishes it: the form links to
+     * it, so that the user can add it to their own wish list.
+     */
+    private static function stessoTitolo(Articolo $articolo, string $titolo): ?int
+    {
+        // Plain SQL: a failed save closes the entity manager
+        $id = Database::entityManager()->getConnection()->fetchOne(
+            'SELECT id FROM articolo WHERE tipo = ? AND titolo = ? AND id <> ?',
+            [$articolo->getTipo(), trim($titolo), (int) $articolo->getId()]
+        );
+
+        return $id === false ? null : (int) $id;
     }
 
     /**
@@ -137,7 +180,6 @@ final class PaginaScheda
             'lingua' => $articolo->getLingua(),
             'prezzo' => $articolo->getPrezzo(),
             'immagine' => $articolo->getImmagine(),
-            'isWish' => $articolo->getIsWish(),
         ] + $modulo->valori($articolo);
     }
 
