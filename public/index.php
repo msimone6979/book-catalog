@@ -1,9 +1,11 @@
 <?php
 
 use App\Api\CatalogoNormalizer;
+use App\Catalogo\FilmData;
 use App\Auth\SessionAuthenticator;
 use App\Middleware\AuthenticationMiddleware;
 use entities\Azienda;
+use entities\Film;
 use entities\Persona;
 use entities\Volume;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -15,6 +17,7 @@ require_once __DIR__ . '/../repository/VolumeRepository.php';
 require_once __DIR__ . '/../repository/UtenteRepository.php';
 require_once __DIR__ . '/../repository/AziendaRepository.php';
 require_once __DIR__ . '/../repository/PersonaRepository.php';
+require_once __DIR__ . '/../repository/FilmRepository.php';
 
 $app = AppFactory::create();
 $app->setBasePath("/public");
@@ -168,6 +171,93 @@ $app->delete('/volume/{id}', function (Request $request, Response $response, $ar
         return json($response, ['error' => "Nessun volume trovato per l'id specificato"], 404);
     }
     $volumeRepository->delete($volume);
+
+    return json($response, ['id' => (int) $args['id']]);
+});
+
+/***
+ * FILM
+ */
+$app->get('/film/list[/{orderField}[/{sort}]]', function (Request $request, Response $response, $args) {
+    $params = $request->getQueryParams();
+
+    $film = (new FilmRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderField'] ?? null,
+        [
+            'titolo' => param($params, 'titolo'),
+            'genere' => param($params, 'genere'),
+            'anno' => param($params, 'anno'),
+            'supporto' => param($params, 'supporto'),
+            'regista' => param($params, 'regista'),
+            'attore' => param($params, 'attore'),
+            'isWish' => param($params, 'isWish', false),
+        ]
+    );
+
+    return json($response, CatalogoNormalizer::collection($film, [CatalogoNormalizer::class, 'film']));
+});
+
+$app->get('/film/{id}', function (Request $request, Response $response, $args) {
+    $film = (new FilmRepository())->findById($args['id']);
+
+    return $film
+        ? json($response, CatalogoNormalizer::film($film))
+        : json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+});
+
+$app->post('/film', function (Request $request, Response $response) {
+    global $entity_manager;
+    try {
+        $film = (new FilmData($entity_manager))->fill(new Film(), (array) $request->getParsedBody());
+        (new FilmRepository())->save($film);
+
+        return json($response, ['id' => $film->getId()], 201);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->put('/film/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    try {
+        $filmRepository = new FilmRepository();
+        $film = $filmRepository->findById($args['id']);
+        if (!$film) {
+            return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+        }
+
+        (new FilmData($entity_manager))->fill($film, (array) $request->getParsedBody());
+        $filmRepository->update($film);
+
+        return json($response, ['id' => $film->getId()]);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->post('/film/{id}/buy', function (Request $request, Response $response, $args) {
+    $filmRepository = new FilmRepository();
+    $film = $filmRepository->findById($args['id']);
+    if (!$film) {
+        return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+    }
+    $filmRepository->buy($film);
+
+    return json($response, ['id' => $film->getId()]);
+});
+
+$app->delete('/film/{id}', function (Request $request, Response $response, $args) {
+    $filmRepository = new FilmRepository();
+    $film = $filmRepository->findById($args['id']);
+    if (!$film) {
+        return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
+    }
+    $filmRepository->delete($film);
 
     return json($response, ['id' => (int) $args['id']]);
 });

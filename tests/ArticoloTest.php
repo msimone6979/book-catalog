@@ -6,6 +6,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Api\CatalogoNormalizer;
 use entities\Azienda;
+use entities\Film;
 use entities\Persona;
 use entities\RuoloPersona;
 use entities\Volume;
@@ -112,5 +113,81 @@ final class ArticoloTest extends TestCase
         $this->assertSame('Eco', $data['autore']['cognome']);
         $this->assertSame('Bompiani', $data['casa_editrice']['denominazione']);
         $this->assertSame('autore', $data['persone'][0]['ruolo']);
+    }
+
+    public function testFilmIsAnArticoloOfTypeFilm(): void
+    {
+        $film = new Film();
+
+        $this->assertInstanceOf(\entities\Articolo::class, $film);
+        $this->assertSame('film', $film->getTipo());
+    }
+
+    public function testFilmPeopleByRole(): void
+    {
+        $regista = $this->persona('Federico', 'Fellini');
+        $attore = $this->persona('Marcello', 'Mastroianni');
+        $attrice = $this->persona('Anita', 'Ekberg');
+
+        $film = (new Film())
+            ->setRegisti([$regista])
+            ->setAttori([$attore, $attrice])
+            ->setSceneggiatori([$regista]);
+
+        $this->assertSame([$regista], $film->getRegisti());
+        $this->assertSame([$attore, $attrice], $film->getAttori());
+        $this->assertSame([$regista], $film->getSceneggiatori());
+        $this->assertCount(4, $film->getContributi());
+
+        // Replacing the cast leaves the director alone
+        $film->setAttori([$attrice]);
+        $this->assertSame([$attrice], $film->getAttori());
+        $this->assertSame([$regista], $film->getRegisti());
+    }
+
+    public function testFilmFormValuesAreConverted(): void
+    {
+        $film = (new Film())
+            ->setVisto('1')
+            ->setDurata('174')
+            ->setSupporto('Blu-ray')
+            ->setAnno('1960');
+
+        $this->assertTrue($film->getVisto());
+        $this->assertTrue($film->isCompletato());
+        $this->assertSame(174, $film->getDurata());
+        $this->assertSame('Blu-ray', $film->getSupporto());
+        $this->assertSame(1960, $film->getAnno());
+
+        $film->setDurata('')->setSupporto('');
+        $this->assertNull($film->getDurata());
+        $this->assertNull($film->getSupporto());
+    }
+
+    public function testFilmRejectsAnUnknownSupporto(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        (new Film())->setSupporto('Laserdisc');
+    }
+
+    public function testFilmNormalizer(): void
+    {
+        $film = (new Film())
+            ->setTitolo('La dolce vita')
+            ->setDurata(174)
+            ->setCasaProduzione((new Azienda())->setDenominazione('Riama Film'))
+            ->setRegisti([$this->persona('Federico', 'Fellini')])
+            ->setAttori([$this->persona('Marcello', 'Mastroianni')]);
+
+        $data = CatalogoNormalizer::film($film);
+
+        $this->assertSame('film', $data['tipo']);
+        $this->assertSame(174, $data['durata']);
+        $this->assertFalse($data['visto']);
+        $this->assertSame('Fellini', $data['registi'][0]['cognome']);
+        $this->assertSame('Mastroianni', $data['attori'][0]['cognome']);
+        $this->assertSame([], $data['sceneggiatori']);
+        $this->assertSame('Riama Film', $data['casa_produzione']['denominazione']);
+        $this->assertSame(['regista', 'attore'], array_column($data['persone'], 'ruolo'));
     }
 }

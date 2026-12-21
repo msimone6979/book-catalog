@@ -31,14 +31,15 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `migrations/` | Migrazioni Doctrine (namespace `Migrations\`) |
 | `tests/` | Test PHPUnit |
 | `bin/console` | Console unica Doctrine ORM + Migrations |
-| `*.php` nella radice | Pagine legacy, da migrare a Twig modulo per modulo |
+| `*.php` nella radice | Pagine; le legacy (Libri) sono da migrare a Twig modulo per modulo, le nuove (`film.php`, `film_item.php`) usano Twig |
+| `templates/articolo/` | Template generici di elenco, scheda e modifica, riusati da ogni modulo |
 | `inc/inc.conf.php` | Configurazione locale, non versionata (copiare `inc.conf-sample.php`) |
 
 ## Modello dati
 
 - `Articolo` è la base astratta in Class Table Inheritance (`JOINED`): dati
   comuni nella tabella `articolo`, colonna discriminante `tipo`, titolo unico
-  per tipo. `Volume` eredita da `Articolo`; `Film` e `Album` seguiranno.
+  per tipo. `Volume` e `Film` ereditano da `Articolo`; `Album` seguirà.
 - `Persona` (autori, registi, artisti...) è collegata agli articoli tramite
   `ArticoloPersona` con un `RuoloPersona`: più persone per articolo, ognuna col
   suo ruolo.
