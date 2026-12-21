@@ -82,7 +82,7 @@ abstract class Articolo
         return $this->titolo;
     }
 
-    public function setTitolo(?string $titolo): self
+    public function setTitolo(?string $titolo): static
     {
         $this->titolo = trim((string) $titolo);
         return $this;
@@ -93,7 +93,7 @@ abstract class Articolo
         return $this->sottotitolo;
     }
 
-    public function setSottotitolo(?string $sottotitolo): self
+    public function setSottotitolo(?string $sottotitolo): static
     {
         $this->sottotitolo = $sottotitolo;
         return $this;
@@ -104,7 +104,7 @@ abstract class Articolo
         return $this->descrizione;
     }
 
-    public function setDescrizione(?string $descrizione): self
+    public function setDescrizione(?string $descrizione): static
     {
         $this->descrizione = $descrizione;
         return $this;
@@ -115,7 +115,7 @@ abstract class Articolo
         return $this->genere;
     }
 
-    public function setGenere(?string $genere): self
+    public function setGenere(?string $genere): static
     {
         $this->genere = $genere;
         return $this;
@@ -126,7 +126,7 @@ abstract class Articolo
         return $this->immagine;
     }
 
-    public function setImmagine(?string $immagine): self
+    public function setImmagine(?string $immagine): static
     {
         $this->immagine = $immagine;
         return $this;
@@ -137,7 +137,7 @@ abstract class Articolo
         return $this->prezzo;
     }
 
-    public function setPrezzo($prezzo): self
+    public function setPrezzo($prezzo): static
     {
         $this->prezzo = ($prezzo === null || $prezzo === '') ? null : (float) $prezzo;
         return $this;
@@ -148,7 +148,7 @@ abstract class Articolo
         return $this->anno;
     }
 
-    public function setAnno($anno): self
+    public function setAnno($anno): static
     {
         $this->anno = ($anno === null || $anno === '') ? null : (int) $anno;
         return $this;
@@ -159,7 +159,7 @@ abstract class Articolo
         return $this->lingua;
     }
 
-    public function setLingua(?string $lingua): self
+    public function setLingua(?string $lingua): static
     {
         $this->lingua = $lingua;
         return $this;
@@ -170,7 +170,7 @@ abstract class Articolo
         return $this->completato;
     }
 
-    public function setCompletato($completato): self
+    public function setCompletato($completato): static
     {
         $this->completato = self::toBool($completato);
         return $this;
@@ -181,7 +181,7 @@ abstract class Articolo
         return $this->isWish;
     }
 
-    public function setIsWish($isWish): self
+    public function setIsWish($isWish): static
     {
         $this->isWish = self::toBool($isWish);
         return $this;
@@ -211,7 +211,7 @@ abstract class Articolo
         return $persone;
     }
 
-    public function addPersona(Persona $persona, RuoloPersona $ruolo): self
+    public function addPersona(Persona $persona, RuoloPersona $ruolo): static
     {
         foreach ($this->contributi as $contributo) {
             if ($contributo->getPersona() === $persona && $contributo->getRuolo() === $ruolo) {
@@ -223,7 +223,7 @@ abstract class Articolo
         return $this;
     }
 
-    public function removePersona(Persona $persona, ?RuoloPersona $ruolo = null): self
+    public function removePersona(Persona $persona, ?RuoloPersona $ruolo = null): static
     {
         foreach ($this->contributi as $contributo) {
             if ($contributo->getPersona() === $persona && ($ruolo === null || $contributo->getRuolo() === $ruolo)) {
@@ -238,7 +238,7 @@ abstract class Articolo
      *
      * @param Persona[] $persone
      */
-    public function setPersone(RuoloPersona $ruolo, array $persone): self
+    public function setPersone(RuoloPersona $ruolo, array $persone): static
     {
         $persone = array_values(array_filter($persone));
 
