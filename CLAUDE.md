@@ -35,8 +35,9 @@ utenti, API, wishlist, layout) e un modulo per tipo di articolo.
 | `anagrafiche/` | Persone e aziende condivise dai moduli: `persone.php`/`persona.php`, `aziende.php`/`azienda.php`, e `aggiungi.php` per i popup di creazione rapida nei form degli articoli |
 | `src/Anagrafica/` | `PersonaAnagrafica` e `AziendaAnagrafica`: campi, filtri e salvataggio delle anagrafiche, usate da `App\Web\PaginaAnagrafica` |
 | `src/Modulo/` | Una classe per modulo (`VolumeModulo`, `FilmModulo`, `AlbumModulo`): filtri, colonne, campi della scheda, caricamento e salvataggio |
-| `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `Url` (indirizzi dalla radice dell'app) |
-| `*.php` nella radice | Login, dashboard e pagina legacy della Lista dei desideri, da spostare nelle cartelle dei moduli |
+| `src/Web/` | `PaginaElenco` e `PaginaScheda` (controller generici delle pagine dei moduli), `PaginaAnagrafica`, `PaginaDesideri`, `ImageUpload` (copertine caricate dai form), `Url` (indirizzi dalla radice dell'app) |
+| `desideri/` | Lista dei desideri di tutti i moduli (`App\Web\PaginaDesideri`) |
+| `*.php` nella radice | Login, logout, dashboard e script da riga di comando (dati di prova, utenti) |
 | `templates/articolo/` | Template generici di elenco, scheda e modifica, riusati da ogni modulo |
 | `templates/<modulo>/` | Solo `modifica.html.twig` con i campi specifici del modulo |
 | `inc/inc.conf.php` | Configurazione locale, non versionata (copiare `inc.conf-sample.php`) |

@@ -24,7 +24,15 @@ final class Pagine
      */
     public static function urlArticolo(Articolo $articolo): string
     {
-        return Url::to(self::MODULI[$articolo->getTipo()][0] . '/scheda.php?id=' . $articolo->getId());
+        return self::urlScheda($articolo) . '?id=' . $articolo->getId();
+    }
+
+    /**
+     * URL of the detail page of the module of an article, without the id.
+     */
+    public static function urlScheda(Articolo $articolo): string
+    {
+        return Url::to(self::MODULI[$articolo->getTipo()][0] . '/scheda.php');
     }
 
     /**
