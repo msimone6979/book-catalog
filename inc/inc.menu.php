@@ -26,7 +26,7 @@
                   <a href="casa-editrice.php"><i class="fa fa-building"></i> Casa Editrice </a>
                </li>
                <li>
-                  <a href="volumi.php"><i class="fa fa-book"></i>Volumi</a>
+                  <a href="libri/"><i class="fa fa-book"></i>Libri</a>
                </li>
                <li>
                   <a href="film/"><i class="fa fa-film"></i>Film</a>
