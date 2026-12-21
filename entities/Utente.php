@@ -130,7 +130,7 @@ class Utente
     }
 
     /**
-     * Get the value of password
+     * Get the stored password hash
      */
     public function getPassword()
     {
@@ -138,15 +138,50 @@ class Utente
     }
 
     /**
-     * Set the value of password
+     * Hash and set the password
      *
+     * @param string $plainPassword password in clear text
      * @return  self
      */
-    public function setPassword($password)
+    public function setPassword(string $plainPassword)
     {
-        $this->password = $password;
+        $this->password = password_hash($plainPassword, PASSWORD_DEFAULT);
 
         return $this;
+    }
+
+    /**
+     * Check a clear text password against the stored value.
+     *
+     * Passwords saved before hashing was introduced are stored in clear text:
+     * they are still accepted, so they can be rehashed at the next login.
+     */
+    public function verifyPassword(string $plainPassword): bool
+    {
+        if ($this->password === null || $this->password === '') {
+            return false;
+        }
+
+        if ($this->isPasswordHashed()) {
+            return password_verify($plainPassword, $this->password);
+        }
+
+        return hash_equals($this->password, $plainPassword);
+    }
+
+    /**
+     * True when the stored password must be (re)hashed: legacy clear text
+     * value or hash made with outdated algorithm/options.
+     */
+    public function passwordNeedsRehash(): bool
+    {
+        return !$this->isPasswordHashed()
+            || password_needs_rehash($this->password, PASSWORD_DEFAULT);
+    }
+
+    private function isPasswordHashed(): bool
+    {
+        return password_get_info((string) $this->password)['algo'] !== null;
     }
 
     /**
