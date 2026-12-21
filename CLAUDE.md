@@ -86,9 +86,9 @@ transazione e la annulla alla fine, quindi non deve lasciare dati.
   cache Twig o file di debug come `phpinfo()`.
 - Le route API sotto `/public/` passano da `AuthenticationMiddleware`: le nuove
   route non vanno escluse. L'utente corrente è in `$request->getAttribute('user')`.
-- PHPStan deve passare senza errori nuovi. Gli errori già presenti sono in
-  `phpstan-baseline.neon`: si possono togliere correggendo il codice e
-  rigenerando la baseline (`--generate-baseline`), mai aggiungere codice nuovo.
+- PHPStan deve passare senza errori e senza baseline: gli errori si correggono
+  nel codice. Gli script che usano Doctrine prendono l'entity manager da
+  `App\Database\Database::entityManager()` invece della variabile globale.
 - Password solo con `password_hash()` / `password_verify()`, mai nelle risposte JSON.
 - Campi di ordinamento e filtri che arrivano dall'URL vanno limitati a una lista
   di valori ammessi.

@@ -6,6 +6,12 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 
+if (!isset($db_host, $db_name, $db_user, $db_password)) {
+    throw new RuntimeException(
+        'inc/inc.conf.php must define $db_host, $db_name, $db_user and $db_password (see inc/inc.conf-sample.php)'
+    );
+}
+
 // Setup Doctrine (mapping with PHP 8 attributes)
 $configuration = ORMSetup::createAttributeMetadataConfiguration(
     paths: [__DIR__ . '/entities'],

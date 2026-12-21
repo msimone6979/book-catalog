@@ -240,7 +240,7 @@ abstract class Articolo
      */
     public function setPersone(RuoloPersona $ruolo, array $persone): static
     {
-        $persone = array_values(array_filter($persone));
+        $persone = array_values($persone);
 
         // Keep the links that stay: removing and re-adding the same person
         // would insert a duplicate before the old row is deleted

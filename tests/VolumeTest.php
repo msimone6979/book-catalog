@@ -102,8 +102,11 @@ final class VolumeTest extends TestCase
 
     public function testUnsafeOrderFieldIsIgnored(): void
     {
+        $this->em->persist($this->newVolume('Volume con ordinamento ignorato'));
+        $this->em->flush();
+
         $list = (new VolumeRepository())->getList('DESC; DROP TABLE volume', 'titolo, (SELECT 1)');
-        $this->assertIsArray($list);
+        $this->assertNotEmpty($list);
     }
 
     public function testTitleIsUniquePerType(): void

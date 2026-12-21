@@ -11,12 +11,15 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/bootstrap.php';
 
+use App\Database\Database;
 use entities\Album;
 use entities\Azienda;
 use entities\Film;
 use entities\Persona;
 use entities\RuoloPersona;
 use entities\Volume;
+
+$entityManager = Database::entityManager();
 
 $faker = Faker\Factory::create('it_IT');
 
@@ -28,7 +31,7 @@ for ($i = 0, $n = rand(5, 20); $i < $n; $i++) {
         ->setCognome($faker->lastName)
         ->setNote($faker->text(25))
         ->setNazionalita($faker->country);
-    $entity_manager->persist($persona);
+    $entityManager->persist($persona);
     $persone[] = $persona;
 }
 echo "Generate " . count($persone) . " persone\n";
@@ -40,7 +43,7 @@ for ($i = 0, $n = rand(3, 15); $i < $n; $i++) {
         ->setDenominazione($faker->unique()->company)
         ->setNazione($faker->country)
         ->setUrl($faker->url);
-    $entity_manager->persist($azienda);
+    $entityManager->persist($azienda);
     $aziende[] = $azienda;
 }
 echo "Generate " . count($aziende) . " aziende\n";
@@ -69,9 +72,9 @@ for ($i = 0; $i < $n; $i++) {
         $volume->addPersona($faker->randomElement($persone), RuoloPersona::TRADUTTORE);
     }
 
-    $entity_manager->persist($volume);
+    $entityManager->persist($volume);
 }
-$entity_manager->flush();
+$entityManager->flush();
 echo "Generati $n volumi\n";
 
 // Film
@@ -93,9 +96,9 @@ for ($i = 0; $i < $n; $i++) {
         ->setRegisti([$faker->randomElement($persone)])
         ->setAttori($faker->randomElements($persone, min(count($persone), $faker->numberBetween(2, 4))));
 
-    $entity_manager->persist($film);
+    $entityManager->persist($film);
 }
-$entity_manager->flush();
+$entityManager->flush();
 echo "Generati $n film\n";
 
 // Album
@@ -117,7 +120,7 @@ for ($i = 0; $i < $n; $i++) {
         ->setArtisti([$faker->randomElement($persone)])
         ->setCompositori($faker->randomElements($persone, min(count($persone), $faker->numberBetween(1, 2))));
 
-    $entity_manager->persist($album);
+    $entityManager->persist($album);
 }
-$entity_manager->flush();
+$entityManager->flush();
 echo "Generati $n album\n";

@@ -25,6 +25,8 @@ if (MODE == "LOCAL") {
     $db_name = "-------";
     $db_host = "--------";
     $db_port = "-----";
+} else {
+    throw new RuntimeException("MODE non valido: " . MODE . " (valori ammessi: LOCAL, ONLINE)");
 }
 
 define("WEB_ROOT", "http://" . $serverHost);
