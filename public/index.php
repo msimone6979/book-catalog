@@ -1,9 +1,11 @@
 <?php
 
 use App\Api\CatalogoNormalizer;
+use App\Catalogo\AlbumData;
 use App\Catalogo\FilmData;
 use App\Auth\SessionAuthenticator;
 use App\Middleware\AuthenticationMiddleware;
+use entities\Album;
 use entities\Azienda;
 use entities\Film;
 use entities\Persona;
@@ -18,6 +20,7 @@ require_once __DIR__ . '/../repository/UtenteRepository.php';
 require_once __DIR__ . '/../repository/AziendaRepository.php';
 require_once __DIR__ . '/../repository/PersonaRepository.php';
 require_once __DIR__ . '/../repository/FilmRepository.php';
+require_once __DIR__ . '/../repository/AlbumRepository.php';
 
 $app = AppFactory::create();
 $app->setBasePath("/public");
@@ -258,6 +261,93 @@ $app->delete('/film/{id}', function (Request $request, Response $response, $args
         return json($response, ['error' => "Nessun film trovato per l'id specificato"], 404);
     }
     $filmRepository->delete($film);
+
+    return json($response, ['id' => (int) $args['id']]);
+});
+
+/***
+ * ALBUM
+ */
+$app->get('/album/list[/{orderField}[/{sort}]]', function (Request $request, Response $response, $args) {
+    $params = $request->getQueryParams();
+
+    $album = (new AlbumRepository())->getList(
+        $args['sort'] ?? null,
+        $args['orderField'] ?? null,
+        [
+            'titolo' => param($params, 'titolo'),
+            'genere' => param($params, 'genere'),
+            'anno' => param($params, 'anno'),
+            'supporto' => param($params, 'supporto'),
+            'artista' => param($params, 'artista'),
+            'compositore' => param($params, 'compositore'),
+            'isWish' => param($params, 'isWish', false),
+        ]
+    );
+
+    return json($response, CatalogoNormalizer::collection($album, [CatalogoNormalizer::class, 'album']));
+});
+
+$app->get('/album/{id}', function (Request $request, Response $response, $args) {
+    $album = (new AlbumRepository())->findById($args['id']);
+
+    return $album
+        ? json($response, CatalogoNormalizer::album($album))
+        : json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+});
+
+$app->post('/album', function (Request $request, Response $response) {
+    global $entity_manager;
+    try {
+        $album = (new AlbumData($entity_manager))->fill(new Album(), (array) $request->getParsedBody());
+        (new AlbumRepository())->save($album);
+
+        return json($response, ['id' => $album->getId()], 201);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->put('/album/{id}', function (Request $request, Response $response, $args) {
+    global $entity_manager;
+    try {
+        $albumRepository = new AlbumRepository();
+        $album = $albumRepository->findById($args['id']);
+        if (!$album) {
+            return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+        }
+
+        (new AlbumData($entity_manager))->fill($album, (array) $request->getParsedBody());
+        $albumRepository->update($album);
+
+        return json($response, ['id' => $album->getId()]);
+    } catch (InvalidArgumentException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 400);
+    } catch (DomainException $exception) {
+        return json($response, ['error' => $exception->getMessage()], 409);
+    }
+});
+
+$app->post('/album/{id}/buy', function (Request $request, Response $response, $args) {
+    $albumRepository = new AlbumRepository();
+    $album = $albumRepository->findById($args['id']);
+    if (!$album) {
+        return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+    }
+    $albumRepository->buy($album);
+
+    return json($response, ['id' => $album->getId()]);
+});
+
+$app->delete('/album/{id}', function (Request $request, Response $response, $args) {
+    $albumRepository = new AlbumRepository();
+    $album = $albumRepository->findById($args['id']);
+    if (!$album) {
+        return json($response, ['error' => "Nessun album trovato per l'id specificato"], 404);
+    }
+    $albumRepository->delete($album);
 
     return json($response, ['id' => (int) $args['id']]);
 });
