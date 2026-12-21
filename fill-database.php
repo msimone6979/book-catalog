@@ -11,6 +11,7 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/bootstrap.php';
 
+use entities\Album;
 use entities\Azienda;
 use entities\Film;
 use entities\Persona;
@@ -96,3 +97,27 @@ for ($i = 0; $i < $n; $i++) {
 }
 $entity_manager->flush();
 echo "Generati $n film\n";
+
+// Album
+$n = rand(10, 30);
+for ($i = 0; $i < $n; $i++) {
+    $album = (new Album())
+        ->setTitolo(rtrim($faker->unique()->sentence(3), '.'))
+        ->setDescrizione($faker->paragraph(3, true))
+        ->setGenere($faker->randomElement(['Rock', 'Jazz', 'Pop', 'Classica', 'Elettronica', 'Cantautorato']))
+        ->setPrezzo($faker->randomFloat(2, 5, 40))
+        ->setAnno($faker->numberBetween(1950, 2026))
+        ->setTracce($faker->numberBetween(6, 20))
+        ->setDurata($faker->numberBetween(30, 80))
+        ->setLingua($faker->randomElement(['Italiano', 'Inglese', 'Strumentale']))
+        ->setSupporto($faker->randomElement(Album::SUPPORTI))
+        ->setAscoltato($faker->boolean)
+        ->setIsWish($faker->boolean(20))
+        ->setEtichetta($faker->randomElement($aziende))
+        ->setArtisti([$faker->randomElement($persone)])
+        ->setCompositori($faker->randomElements($persone, min(count($persone), $faker->numberBetween(1, 2))));
+
+    $entity_manager->persist($album);
+}
+$entity_manager->flush();
+echo "Generati $n album\n";
