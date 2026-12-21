@@ -198,7 +198,7 @@ $id = (isset($_GET["id"])) ? $_GET["id"] : "";
                     var html = "Modifica avvenuta con successo";
                     $("#esito").html(html);
                     $("#esito").show();
-                }).error(function(msg) {
+                }).fail(function(msg) {
 
                     $("#esito").removeClass("alert-danger", "alert-warning");
 
@@ -311,7 +311,7 @@ $id = (isset($_GET["id"])) ? $_GET["id"] : "";
                             url: "./public/casa-editrice/" + id,
                             type: "DELETE",
                             contentType: "application/json",
-                            error: function(data) { // FIXME gestione error/success
+                            complete: function(data) {
                                 if (data.status === 200) {
                                     bootbox.alert("Cancellazione avvenuta con successo", function() {
                                         window.location.href = "casa-editrice.php";

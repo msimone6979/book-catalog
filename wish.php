@@ -298,7 +298,7 @@ isUserAuthenticated();
                      url: "./public/volume/" + id,
                      type: 'DELETE',
                      contentType: "application/json",
-                     error: function(data) {
+                     complete: function(data) {
 
                         if (data.status === 200) {
                            bootbox.alert(
@@ -329,7 +329,7 @@ isUserAuthenticated();
                      url: "./public/volume/" + id + "/buy",
                      type: 'POST',
                      contentType: "application/json",
-                     error: function(msg) {
+                     complete: function(msg) {
 
                         if (msg.status === 200) {
                            bootbox.alert(

@@ -2,6 +2,29 @@
 
 ## Application for managing the information of a catalog of books
 
+## Data model
+
+- `Articolo` (abstract): data shared by every catalog article (title, description,
+  genre, price, year, language...). Class Table Inheritance: the `articolo`
+  table holds the common data, one table per type holds the specific data, and
+  the `tipo` column tells the type. The title is unique per type.
+- `Volume` extends `Articolo` (books). `Film` and `Album` will follow.
+- `Persona`: people (authors, directors, artists...), linked to the articles
+  through `ArticoloPersona` with a role (`RuoloPersona`): an article can have
+  several people, each with its own role.
+- `Azienda`: companies (publishers, labels, production companies).
+
+The API routes `/autore` and `/casa-editrice` are kept for the web pages and work
+on `Persona` and `Azienda`.
+
+## Development data
+
+```
+php bin/console migrations:migrate
+php fill-database.php
+php create-utente.php     # user msimone / password
+```
+
 ## Console
 
 Doctrine ORM and Doctrine Migrations commands are available from a single console:

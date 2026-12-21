@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Api;
+
+use entities\Articolo;
+use entities\Azienda;
+use entities\Persona;
+use entities\Volume;
+
+/**
+ * Converts catalog entities to the arrays returned by the JSON API.
+ *
+ * Keys are snake_case, as produced by the previous JMS serializer, so the
+ * existing web pages keep working.
+ */
+final class CatalogoNormalizer
+{
+    public static function persona(?Persona $persona): ?array
+    {
+        if ($persona === null) {
+            return null;
+        }
+
+        return [
+            'id' => $persona->getId(),
+            'nome' => $persona->getNome(),
+            'cognome' => $persona->getCognome(),
+            'note' => $persona->getNote(),
+            'nazionalita' => $persona->getNazionalita(),
+        ];
+    }
+
+    public static function azienda(?Azienda $azienda): ?array
+    {
+        if ($azienda === null) {
+            return null;
+        }
+
+        return [
+            'id' => $azienda->getId(),
+            'denominazione' => $azienda->getDenominazione(),
+            'nazione' => $azienda->getNazione(),
+            'url' => $azienda->getUrl(),
+        ];
+    }
+
+    /**
+     * Common data of every article.
+     */
+    public static function articolo(Articolo $articolo): array
+    {
+        $persone = [];
+        foreach ($articolo->getContributi() as $contributo) {
+            $persone[] = self::persona($contributo->getPersona()) + ['ruolo' => $contributo->getRuolo()->value];
+        }
+
+        return [
+            'id' => $articolo->getId(),
+            'tipo' => $articolo->getTipo(),
+            'titolo' => $articolo->getTitolo(),
+            'sottotitolo' => $articolo->getSottotitolo(),
+            'descrizione' => $articolo->getDescrizione(),
+            'genere' => $articolo->getGenere(),
+            'immagine' => $articolo->getImmagine(),
+            'prezzo' => $articolo->getPrezzo(),
+            'anno' => $articolo->getAnno(),
+            'lingua' => $articolo->getLingua(),
+            'completato' => $articolo->isCompletato(),
+            'is_wish' => $articolo->getIsWish(),
+            'persone' => $persone,
+        ];
+    }
+
+    public static function volume(Volume $volume): array
+    {
+        return self::articolo($volume) + [
+            'pagine' => $volume->getPagine(),
+            'letto' => $volume->getLetto(),
+            'formato_ebook' => $volume->getFormatoEbook(),
+            'formato_cartaceo' => $volume->getFormatoCartaceo(),
+            'autore' => self::persona($volume->getAutore()),
+            'autori' => array_map([self::class, 'persona'], $volume->getAutori()),
+            'casa_editrice' => self::azienda($volume->getCasaEditrice()),
+        ];
+    }
+
+    /**
+     * @param iterable $items
+     */
+    public static function collection(iterable $items, callable $normalizer): array
+    {
+        $result = [];
+        foreach ($items as $item) {
+            $result[] = $normalizer($item);
+        }
+        return $result;
+    }
+}

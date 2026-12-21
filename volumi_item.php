@@ -588,7 +588,7 @@ $isWish = (isset($_GET["isWish"])) ? boolval($_GET["isWish"]) : boolval(false);
                             url: "./public/volume/" + id,
                             type: "DELETE",
                             contentType: "application/json",
-                            error: function(data) { // FIXME gestione error/success
+                            complete: function(data) {
                                 if (data.status === 200) {
                                     bootbox.alert("Cancellazione avvenuta con successo", function() {
                                         window.location.href = "volumi.php";
@@ -778,7 +778,7 @@ $isWish = (isset($_GET["isWish"])) ? boolval($_GET["isWish"]) : boolval(false);
                 }).done(function(msg) {
                     bootbox.alert("Inserimento avvenuto con successo", function() {
                         $('#casaEditriceModal').modal('hide');
-                        var data = JSON.parse(msg);
+                        var data = (typeof msg === 'string') ? JSON.parse(msg) : msg;
                         popolaCasaEditrici(data.id);
                     })
                 }).fail(function(msg) {
@@ -827,7 +827,7 @@ $isWish = (isset($_GET["isWish"])) ? boolval($_GET["isWish"]) : boolval(false);
                     }).done(function(msg) {
                         bootbox.alert("Inserimento avvenuto con successo", function() {
                             $('#autoreModal').modal('hide');
-                            var data = JSON.parse(msg);
+                            var data = (typeof msg === 'string') ? JSON.parse(msg) : msg;
                             popolaAutore(data.id);
                         })
                     })

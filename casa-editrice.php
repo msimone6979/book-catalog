@@ -209,7 +209,7 @@ isUserAuthenticated();
                      url: "./public/casa-editrice/" + id,
                      type: 'DELETE',
                      contentType: "application/json",
-                     error: function(data) {
+                     complete: function(data) {
                         $("#esito").removeClass("alert-success", "alert-danger", "alert-warning");
 
                         if (data.status === 200) {
