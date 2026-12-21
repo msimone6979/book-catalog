@@ -17,7 +17,7 @@ esplicitamente di fare commit dei test.
 
 ## Cosa verifichi
 
-1. **Suite PHPUnit.** `./vendor/bin/phpunit --colors tests`. Se qualcosa
+1. **Suite PHPUnit.** `./vendor/bin/phpunit`. Se qualcosa
    fallisce, rilancia solo i test falliti (`--filter`) mentre indaghi.
 2. **Nuovi test** per il codice cambiato sul branch (`git diff develop...HEAD`):
    - un file per entità o componente, classe `final` che estende `TestCase`;
