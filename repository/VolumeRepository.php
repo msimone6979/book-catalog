@@ -88,7 +88,7 @@ class VolumeRepository
         $this->em->flush();
     }
 
-    function delete($volume)
+    function delete(Volume $volume)
     {
         $this->em->remove($volume);
         $this->em->flush();
@@ -115,7 +115,7 @@ class VolumeRepository
         $this->em->flush();
     }
 
-    function save($volume)
+    function save(Volume $volume)
     {
         try {
             $this->em->persist($volume);

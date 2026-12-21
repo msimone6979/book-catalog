@@ -8,6 +8,10 @@ $configuration = Doctrine\ORM\Tools\Setup::createAnnotationMetadataConfiguration
     $isDevMode = true
 );
 
+// Configura la directory per i proxy
+$configuration->setProxyDir(__DIR__ . '/data/DoctrineORMModule/Proxy');
+//$configuration->setProxyNamespace('DoctrineORMModule\Proxy');
+
 // Setup connection parameters
 $connection_parameters = [
     'dbname' => $db_name,
