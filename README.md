@@ -21,3 +21,13 @@ php vendor/bin/doctrine orm:schema-tool:update --force
 ```
 ./vendor/bin/phpunit --coverage-text tests
 ```
+
+## Password migration
+
+User passwords are hashed with `password_hash()`. Passwords saved in clear text
+by older versions are rehashed automatically at the next login; to hash all of
+them at once run:
+
+```
+php bin/hash-passwords.php
+```
