@@ -45,8 +45,9 @@ final class VolumeModulo extends Modulo
     {
         return [
             'titolo' => ['etichetta' => 'Titolo'],
-            'autore' => ['etichetta' => 'Autore'],
+            'autore' => ['etichetta' => "Nominativo dell'autore"],
             'nazionalita' => ['etichetta' => "Nazionalità dell'autore"],
+            'casaEditrice' => ['etichetta' => 'Casa editrice'],
             'genere' => ['etichetta' => 'Genere'],
             'anno' => ['etichetta' => 'Anno'],
         ];
@@ -62,6 +63,7 @@ final class VolumeModulo extends Modulo
         return [
             ['etichetta' => 'Titolo', 'campo' => 'titolo'],
             ['etichetta' => 'Autori'],
+            ['etichetta' => 'Casa editrice'],
             ['etichetta' => 'Genere', 'campo' => 'genere'],
             ['etichetta' => 'Anno', 'campo' => 'anno'],
             ['etichetta' => 'Pagine', 'campo' => 'pagine'],
@@ -77,6 +79,7 @@ final class VolumeModulo extends Modulo
         return [
             $volume->getTitolo(),
             Pagine::nomi($volume->getAutori()),
+            $volume->getCasaEditrice()?->getDenominazione(),
             $volume->getGenere(),
             $volume->getAnno(),
             $volume->getPagine(),

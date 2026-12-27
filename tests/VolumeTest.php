@@ -115,6 +115,31 @@ final class VolumeTest extends TestCase
         $this->assertSame('Volume per nome completo', $list[0]->getTitolo());
     }
 
+    public function testFilterByPublisherAndAuthor(): void
+    {
+        $editore = (new Azienda())->setDenominazione("Edizioni L'Orizzonte");
+        $altro = (new Azienda())->setDenominazione('Altre edizioni');
+        $autore = (new Persona())->setNome('Ada')->setCognome('Prova')->setNazionalita('Italiana');
+        $this->em->persist($editore);
+        $this->em->persist($altro);
+        $this->em->persist($autore);
+
+        $volume = $this->newVolume('Libro con autore')->setAutore($autore)->setCasaEditrice($editore);
+        $senzaEditore = $this->newVolume('Libro senza editore')->setAutore($autore);
+        $this->em->persist($volume);
+        $this->em->persist($senzaEditore);
+        $this->em->persist($this->newVolume('Libro di altro editore')->setAutore($autore)->setCasaEditrice($altro));
+        $this->em->persist($this->newVolume('Libro senza autore')->setCasaEditrice($editore));
+        $this->em->flush();
+
+        $repository = new VolumeRepository();
+        $filtri = ['casaEditrice' => "L'Orizz"];
+        $this->assertCount(2, $repository->getList(null, null, $filtri));
+        $filtri += ['autore' => 'Ada Prova', 'nazionalita' => 'Italiana'];
+        $this->assertSame([$volume], $repository->getList(null, null, $filtri));
+        $this->assertContains($senzaEditore, $repository->getList(null, null, ['casaEditrice' => '']));
+    }
+
     public function testDuplicateTitleIsADomainError(): void
     {
         $this->em->persist($this->newVolume('Volume doppio'));

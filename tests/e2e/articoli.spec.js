@@ -84,6 +84,38 @@ for (const modulo of MODULI) {
    });
 }
 
+test('libri: filter by publisher and keep the filter when sorting', async ({ pagina: page }) => {
+   const titolo = unico('Libro');
+   const editore = unico('Editore');
+   await page.goto('/libri/scheda.php?action=new');
+   await page.getByLabel('Titolo *', { exact: true }).fill(titolo);
+   await page.locator('a.nuova-voce[data-select="idCasaEditrice"]').click();
+   const popup = page.getByRole('dialog', { name: 'Nuova azienda' });
+   await popup.getByLabel('Denominazione *').fill(editore);
+   await popup.getByRole('button', { name: 'Salva' }).click();
+   await expect(popup).toBeHidden();
+   await page.getByRole('button', { name: 'Salva' }).click();
+   await expect(page.getByRole('alert')).toContainText('Libro salvato');
+
+   await page.goto('/libri/');
+   const filtro = page.getByLabel('Casa editrice');
+   await filtro.fill(editore);
+   await page.getByRole('button', { name: 'Cerca' }).click();
+   await expect(page.locator('.tabella-articoli tbody tr')).toHaveCount(1);
+   await expect(riga(page, titolo)).toContainText(editore);
+   await page.getByRole('link', { name: 'Anno', exact: true }).click();
+   await expect(page).toHaveURL(/ordina=anno/);
+   await expect(filtro).toHaveValue(editore);
+   await expect(riga(page, titolo)).toBeVisible();
+
+   await filtro.fill(unico('Altro editore'));
+   await page.getByRole('button', { name: 'Cerca' }).click();
+   await expect(page.getByText('Nessun risultato.')).toBeVisible();
+   await page.getByRole('link', { name: 'Azzera' }).click();
+   await expect(filtro).toHaveValue('');
+   await expect(riga(page, titolo)).toBeVisible();
+});
+
 test('answering no to the confirmation keeps the article', async ({ pagina: page }) => {
    const titolo = unico('Film');
    await page.goto('/film/scheda.php?action=new');
