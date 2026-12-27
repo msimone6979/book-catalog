@@ -153,6 +153,7 @@ $app->get('/volume/list[/{orderFiel}[/{sort}]]', function (Request $request, Res
             'nome' => param($params, 'nome'),
             'cognome' => param($params, 'cognome'),
             'nazionalita' => param($params, 'nazionalita'),
+            'casaEditrice' => param($params, 'casaEditrice'),
             'isWish' => param($params, 'isWish', false),
             'idUtente' => idUtente($request),
         ]

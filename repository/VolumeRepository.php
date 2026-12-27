@@ -21,14 +21,17 @@ class VolumeRepository
 
     /**
      * @param array $filtri titolo, genere, anno, autore ("Nome Cognome" or part
-     *                      of it), nome, cognome, nazionalita (of an author), isWish
+     *                      of it), nome, cognome, nazionalita (of an author),
+     *                      casaEditrice (publisher name or part of it), isWish
      *                      with idUtente (wish list of that user)
      * @return Volume[]
      */
     function getList($sort = null, $orderField = null, array $filtri = []): array
     {
         $queryBuilder = $this->em->createQueryBuilder();
-        $queryBuilder->select('v')->from(Volume::class, 'v');
+        $queryBuilder->select('v', 'editore')
+            ->from(Volume::class, 'v')
+            ->leftJoin('v.casaEditrice', 'editore');
 
         if (!empty($filtri['titolo'])) {
             $queryBuilder->andWhere('v.titolo LIKE :titolo')->setParameter('titolo', '%' . $filtri['titolo'] . '%');
@@ -38,6 +41,10 @@ class VolumeRepository
         }
         if (!empty($filtri['anno'])) {
             $queryBuilder->andWhere('v.anno = :anno')->setParameter('anno', (int) $filtri['anno']);
+        }
+        if (!empty($filtri['casaEditrice'])) {
+            $queryBuilder->andWhere('editore.denominazione LIKE :casaEditrice')
+                ->setParameter('casaEditrice', '%' . $filtri['casaEditrice'] . '%');
         }
 
         // Filters on the authors: the book must have at least one matching author
